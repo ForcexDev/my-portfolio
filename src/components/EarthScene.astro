@@ -17,9 +17,36 @@ const posters = variant === "footer" ? "media/earth/footer" : "media/earth/hero"
   <canvas></canvas>
 </div>
 <script>
-  import { observeEarth } from "../scripts/earth";
-  import { introDone } from "../scripts/intro-ready";
-  introDone.then(() => {
-    document.querySelectorAll<HTMLElement>(".earth-scene").forEach(observeEarth);
+  import { createEarthScene, preloadEarthMaps } from "../scripts/earth";
+  import {
+    introDone,
+    introOpening,
+    introStable,
+    introWarmup,
+    isNearViewport,
+  } from "../scripts/intro-ready";
+
+  document.querySelectorAll<HTMLElement>(".earth-scene").forEach((host) => {
+    const assets = host.dataset.assets || "";
+    const scene = createEarthScene(host);
+
+    introStable.then(() => {
+      if (!isNearViewport(host, 400)) {
+        introDone.then(() => scene.observe());
+        return;
+      }
+      // Prefetch the 4 texture blobs in parallel (pure network, zero CPU decode contention).
+      preloadEarthMaps(assets).forEach((p) => void p.catch(() => {}));
+      // On smooth devices, pre-render 1 static WebGL frame behind the opaque curtain and
+      // start rotating the moment the aperture opens. On slow devices, wait for introDone.
+      introWarmup.then((smooth) => {
+        if (smooth && isNearViewport(host, 400)) {
+          scene.boot(false);
+          introOpening.then(() => scene.observe());
+        } else {
+          introDone.then(() => scene.observe());
+        }
+      });
+    });
   });
 </script>

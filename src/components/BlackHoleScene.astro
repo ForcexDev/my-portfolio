@@ -12,7 +12,14 @@ import { base } from "../i18n";
 </div>
 
 <script>
-  import { introDone } from "../scripts/intro-ready";
+  import {
+    introDone,
+    introOpening,
+    introStable,
+    introWarmup,
+    isNearViewport,
+  } from "../scripts/intro-ready";
+
   const hosts = document.querySelectorAll<HTMLElement>("[data-black-hole]");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -22,36 +29,75 @@ import { base } from "../i18n";
     if (typeof navigator === "undefined" || !navigator.gpu) return;
 
     let mounted = false;
+    let shouldStart = false;
+    let startMotion: (() => void) | undefined;
     let dispose: (() => void) | undefined;
 
-    const boot = async () => {
-      if (mounted) return;
+    const prefetchChunks = () => {
+      void import("../scripts/black-hole/renderer").catch(() => {});
+      void import("vgpu").catch(() => {});
+    };
+
+    const boot = async (autoStart: boolean) => {
+      if (autoStart) shouldStart = true;
+      if (mounted) {
+        if (shouldStart) startMotion?.();
+        return;
+      }
       mounted = true;
       try {
         const { createRenderer } = await import(
           "../scripts/black-hole/renderer"
         );
-        const renderer = createRenderer({ canvas });
+        const renderer = createRenderer({ canvas, autoStart: shouldStart });
+        startMotion = renderer.start;
         dispose = renderer.dispose;
         await renderer.ready;
+        if (shouldStart) renderer.start();
       } catch {
         // Keep static fallback cleanly when WebGPU adapter is unavailable
       }
     };
 
-    if (typeof IntersectionObserver !== "undefined") {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          io.disconnect();
-          void boot();
-        },
-        { rootMargin: "320px 0px" },
-      );
-      introDone.then(() => io.observe(host));
-    } else {
-      introDone.then(boot);
-    }
+    introStable.then(() => {
+      if (isNearViewport(host, 600)) {
+        // Reloaded at Contact/Footer (or 404 page without loader): prefetch chunks during intro,
+        // pre-warm 1 static frame behind the curtain if smooth, and start motion on opening.
+        prefetchChunks();
+        introWarmup.then((smooth) => {
+          if (smooth && isNearViewport(host, 600)) {
+            void boot(false);
+            introOpening.then(() => {
+              shouldStart = true;
+              startMotion?.();
+            });
+          } else {
+            introDone.then(() => void boot(true));
+          }
+        });
+      } else if (typeof IntersectionObserver !== "undefined") {
+        // Loaded near the top: wait until intro finishes, prefetch JS chunks in idle time,
+        // and pre-warm WebGPU ~2 viewports above the footer (paused off-screen until visible).
+        const io = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            io.disconnect();
+            void boot(true);
+          },
+          { rootMargin: "2000px 0px" },
+        );
+        introDone.then(() => {
+          io.observe(host);
+          if (typeof requestIdleCallback === "function") {
+            requestIdleCallback(prefetchChunks, { timeout: 2500 });
+          } else {
+            setTimeout(prefetchChunks, 1200);
+          }
+        });
+      } else {
+        introDone.then(() => void boot(true));
+      }
+    });
 
     window.addEventListener("pagehide", (event) => {
       if (!event.persisted) dispose?.();

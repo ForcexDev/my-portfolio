@@ -32,11 +32,23 @@ const MOBILE_QUERY = "(max-width: 1100px)";
 
 interface RendererOptions {
   canvas: HTMLCanvasElement;
+  /** When false, compile and paint 1 initial frame, then keep the 60fps loop paused until `start()` is called. */
+  autoStart?: boolean;
 }
 
 type RenderSize = { width: number; height: number };
 
-export function createRenderer({ canvas }: RendererOptions) {
+function isNearCanvasViewport(canvas: HTMLCanvasElement, margin = 240): boolean {
+  const rect = canvas.getBoundingClientRect();
+  return (
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.bottom >= -margin &&
+    rect.top <= window.innerHeight + margin
+  );
+}
+
+export function createRenderer({ canvas, autoStart = true }: RendererOptions) {
   const settings = defaultHeroSettings();
   const desktopLayout = {
     centerX: settings.centerX,
@@ -78,7 +90,8 @@ export function createRenderer({ canvas }: RendererOptions) {
   let intersection: IntersectionObserver | undefined;
   let documentVisible =
     typeof document === "undefined" ? true : !document.hidden;
-  let canvasIntersecting = true;
+  let canvasIntersecting = isNearCanvasViewport(canvas);
+  let motionAllowed = autoStart;
 
   let started = false;
   let animationTime = 0;
@@ -117,9 +130,27 @@ export function createRenderer({ canvas }: RendererOptions) {
     reconcileLoop();
   };
 
+  function markReady(): void {
+    if (presented) return;
+    presented = true;
+    const instant =
+      document.documentElement.dataset.boot === "loading" ||
+      !canvasIntersecting;
+    if (instant) {
+      canvas.style.transition = "none";
+      canvas.classList.add("ready");
+      requestAnimationFrame(() => {
+        canvas.style.transition = "";
+      });
+    } else {
+      canvas.classList.add("ready");
+    }
+  }
+
   function reconcileLoop(): void {
     if (!started || !gpu || !api) return;
-    const shouldRun = !disposed && documentVisible && canvasIntersecting;
+    const shouldRun =
+      !disposed && motionAllowed && documentVisible && canvasIntersecting;
     if (shouldRun === Boolean(loop)) return;
     if (shouldRun) {
       lastFrameAt = undefined;
@@ -129,6 +160,12 @@ export function createRenderer({ canvas }: RendererOptions) {
       loop?.stop();
       loop = undefined;
     }
+  }
+
+  function start(): void {
+    if (disposed || motionAllowed) return;
+    motionAllowed = true;
+    reconcileLoop();
   }
 
   function startPacedLoop(vgpu: VgpuApi, activeGpu: Gpu): { stop(): void } {
@@ -144,10 +181,7 @@ export function createRenderer({ canvas }: RendererOptions) {
         lastPresentedAt = timestamp;
         try {
           vgpu.frame(activeGpu, renderFrame);
-          if (!presented) {
-            presented = true;
-            canvas.classList.add("ready");
-          }
+          markReady();
         } catch {
           dispose();
         }
@@ -209,12 +243,17 @@ export function createRenderer({ canvas }: RendererOptions) {
     pendingSize = undefined;
     if (disposed || !size || !gpu || !api || !effects || !targets || !surface)
       return;
+    const nextW = Math.max(1, Math.round(size.width));
+    const nextH = Math.max(1, Math.round(size.height));
+    if (
+      nextW === targets.gbuffer.size[0] &&
+      nextH === targets.gbuffer.size[1]
+    ) {
+      return;
+    }
     try {
       const previousTargets = targets;
-      const nextTargets = createTargets(api, gpu, [
-        Math.max(1, Math.round(size.width)),
-        Math.max(1, Math.round(size.height)),
-      ]);
+      const nextTargets = createTargets(api, gpu, [nextW, nextH]);
       try {
         setBindings(effects, nextTargets);
         setPostUniforms(effects, nextTargets, settings);
@@ -298,13 +337,24 @@ export function createRenderer({ canvas }: RendererOptions) {
             entries[entries.length - 1]?.isIntersecting ?? canvasIntersecting;
           reconcileLoop();
         },
-        { threshold: 0 }
+        { rootMargin: "240px 0px", threshold: 0 }
       );
       intersection.observe(canvas);
     }
-    measure();
+    canvasIntersecting = isNearCanvasViewport(canvas);
     started = true;
     documentVisible = !document.hidden;
+    // Always paint one baked initial frame right after prewarm so the canvas
+    // is already ready before it scrolls into view or the intro aperture opens.
+    if (documentVisible) {
+      try {
+        vgpu.frame(gpu, renderFrame);
+        markReady();
+      } catch {
+        dispose();
+        return;
+      }
+    }
     reconcileLoop();
   };
 
@@ -314,7 +364,7 @@ export function createRenderer({ canvas }: RendererOptions) {
     throw error;
   });
 
-  return { ready, dispose };
+  return { ready, start, dispose };
 }
 
 function clockMs(): number {

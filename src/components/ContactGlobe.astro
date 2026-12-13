@@ -12,7 +12,12 @@ import atlasUrl from "world-atlas/countries-110m.json?url";
 ></canvas>
 
 <script>
-  import { introDone } from "../scripts/intro-ready";
+  import {
+    introDone,
+    introOpening,
+    introStable,
+    isNearViewport,
+  } from "../scripts/intro-ready";
   import { geoOrthographic, geoPath, geoGraticule10 } from "d3-geo";
   import { mesh } from "topojson-client";
   import type { Topology, GeometryCollection } from "topojson-specification";
@@ -168,24 +173,56 @@ import atlasUrl from "world-atlas/countries-110m.json?url";
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
-  const observer = new IntersectionObserver(async ([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible && !loaded) {
-      loaded = true;
-      try {
-        const world: Topology<{ countries: GeometryCollection }> = await fetch(
-          canvas.dataset.atlas!,
-        ).then((r) => r.json());
-        borders = mesh(world, world.objects.countries);
-        paint();
-      } catch {
-        loaded = false;
-      }
+  async function loadAtlas() {
+    if (loaded) return;
+    loaded = true;
+    try {
+      const world: Topology<{ countries: GeometryCollection }> = await fetch(
+        canvas.dataset.atlas!,
+      ).then((r) => r.json());
+      borders = mesh(world, world.objects.countries);
+      paint();
+    } catch {
+      loaded = false;
     }
-    if (visible) wake();
-    else cancelAnimationFrame(frame);
+  }
+
+  function observeMotion() {
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          void loadAtlas();
+          wake();
+        } else {
+          cancelAnimationFrame(frame);
+        }
+      },
+      { rootMargin: "100px 0px" },
+    ).observe(canvas);
+  }
+
+  introStable.then(() => {
+    if (isNearViewport(canvas, 600)) {
+      // Reloaded near Contact/Footer: fetch and paint coastlines during the intro
+      // (tiny 100 KB JSON + single 2D stroke) so countries are visible when the ring opens.
+      void loadAtlas();
+      introOpening.then(observeMotion);
+    } else {
+      introDone.then(() => {
+        const preloadObserver = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return;
+            preloadObserver.disconnect();
+            void loadAtlas();
+          },
+          { rootMargin: "1600px 0px" },
+        );
+        preloadObserver.observe(canvas);
+        observeMotion();
+      });
+    }
   });
-  introDone.then(() => observer.observe(canvas));
 
   window.addEventListener("resize", setupCanvas, { passive: true });
   still.addEventListener("change", wake);

@@ -274,8 +274,10 @@ export async function startIntro(loader: HTMLElement) {
   // Ignore isolated stalls. On sustained slow frames, lower only the canvas
   // resolution and strand count once, keeping the DOM logo at native resolution.
   let slowFrames = 0;
+  let smoothStreak = 0;
   let elapsed = 0;
   let previous: number | undefined;
+  let warmed = false;
   const tick = (now: number) => {
     const dt = now - (previous ?? now);
     elapsed += Math.min(60, dt);
@@ -289,8 +291,17 @@ export async function startIntro(loader: HTMLElement) {
           resize();
         }
       }
+      if (elapsed > 0) {
+        smoothStreak = dt <= 24 ? smoothStreak + 1 : dt > 28 ? 0 : smoothStreak;
+      }
       render(elapsed);
-      if (elapsed === 0) loader.classList.add("running");
+      if (elapsed === 0) {
+        loader.classList.add("running");
+        loader.dataset.stage = "running";
+      } else if (!warmed && smoothStreak >= 6 && elapsed >= 700 && elapsed < 2150) {
+        warmed = true;
+        loader.dataset.stage = "warm";
+      }
       frame = requestAnimationFrame(tick);
     } catch {
       finish();

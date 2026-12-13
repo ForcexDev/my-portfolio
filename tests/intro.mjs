@@ -10,8 +10,14 @@ try {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...options) {
-      if (type.startsWith("webgl") && document.getElementById("orbital-loader")) {
-        window.earlyGraphics = true;
+      const loader = document.getElementById("orbital-loader");
+      if (type.startsWith("webgl") && loader) {
+        const isWarmEarth =
+          loader.dataset.stage === "warm" &&
+          Boolean(this.closest(".earth-scene"));
+        if (!isWarmEarth) {
+          window.earlyGraphics = true;
+        }
       }
       return getContext.call(this, type, ...options);
     };
@@ -37,6 +43,11 @@ try {
     });
     await loader.waitFor({ state: "detached", timeout: 3000 });
     assert.equal(await page.evaluate(() => !!window.earlyGraphics), false);
+    // The Hero Earth WebGL canvas should already be painted without waiting after the intro.
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector(".earth-scene canvas");
+      return canvas && Number(getComputedStyle(canvas).opacity) > 0.95;
+    }, null, { timeout: 1500 });
   }
 
   await page.reload({ waitUntil: "domcontentloaded" });
