@@ -1,20 +1,21 @@
 import earthlight from "./earth.frag?raw";
+import { linkProgram } from "./link-program";
 const vertex =
   "attribute vec2 point;void main(){gl_Position=vec4(point,0.,1.);}";
-const textures = new Map<string, Promise<HTMLImageElement>>();
 
-function image(url: string) {
-  if (!textures.has(url))
-    textures.set(
-      url,
-      new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = url;
-      }),
-    );
-  return textures.get(url)!;
+async function image(url: string) {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const response = await fetch(url);
+      return await createImageBitmap(await response.blob());
+    } catch {
+      // Some browsers support WebP in <img> but not in createImageBitmap.
+    }
+  }
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return img;
 }
 
 export function observeEarth(host: HTMLElement) {
@@ -71,8 +72,7 @@ export function observeEarth(host: HTMLElement) {
     const program = gl.createProgram()!;
     gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
     gl.attachShader(program, compile(gl.FRAGMENT_SHADER, earthlight));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    if (!(await linkProgram(gl, program))) return;
 
     const mapSpecs: Array<[string, string]> = [
       ["earth/day", "dayMap"],
@@ -80,10 +80,6 @@ export function observeEarth(host: HTMLElement) {
       ["earth/clouds", "cloudsMap"],
       ["earth/specular", "specMap"],
     ];
-    const maps = await Promise.all(
-      mapSpecs.map(([name]) => image(host.dataset.assets + name + ".webp")),
-    );
-
     gl.useProgram(program);
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -103,13 +99,22 @@ export function observeEarth(host: HTMLElement) {
       ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))
       : 0;
 
-    maps.forEach((map, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, map);
+    // Decode each 4K map asynchronously and leave a paint opportunity between
+    // uploads. Otherwise texImage2D decodes all four on the main thread.
+    for (const [i, [name, uniform]] of mapSpecs.entries()) {
+      const map = await image(host.dataset.assets + name + ".webp");
+      await new Promise(requestAnimationFrame);
       const pow2 =
         (map.width & (map.width - 1)) === 0 &&
         (map.height & (map.height - 1)) === 0;
+      try {
+        if (gl.isContextLost()) return;
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map);
+      } finally {
+        if ("close" in map) map.close();
+      }
       if (pow2) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -133,15 +138,14 @@ export function observeEarth(host: HTMLElement) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       }
-      gl.uniform1i(gl.getUniformLocation(program, mapSpecs[i][1]), i);
-    });
+      gl.uniform1i(gl.getUniformLocation(program, uniform), i);
+    }
 
     const res = gl.getUniformLocation(program, "resolution"),
       pointer = gl.getUniformLocation(program, "pointer"),
       time = gl.getUniformLocation(program, "time"),
       mode = gl.getUniformLocation(program, "mode");
 
-    let announced = false;
     render = (t) => {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(res, canvas.width, canvas.height);
@@ -150,10 +154,6 @@ export function observeEarth(host: HTMLElement) {
       gl.uniform1f(mode, modeValue);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       canvas.style.opacity = "1";
-      if (!announced) {
-        announced = true;
-        window.dispatchEvent(new CustomEvent("orbital:earth-ready"));
-      }
     };
 
     const resize = () => {

@@ -6,19 +6,20 @@ import { base } from "../i18n";
   class="black-hole-scene"
   data-black-hole
   aria-hidden="true"
-  style={`--bh-fallback:url("${base}media/black-hole-fallback.webp")`}
+  style={`--bh-fallback:url("${base}media/black-hole-fallback.webp");--bh-mobile:url("${base}media/black-hole-mobile.webp")`}
 >
   <canvas class="black-hole-canvas"></canvas>
 </div>
 
 <script>
+  import { introDone } from "../scripts/intro-ready";
   const hosts = document.querySelectorAll<HTMLElement>("[data-black-hole]");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   hosts.forEach((host) => {
     const canvas = host.querySelector<HTMLCanvasElement>("canvas");
     if (!canvas || reducedMotion.matches) return;
-    if (typeof navigator === "undefined" || !("gpu" in navigator)) return;
+    if (typeof navigator === "undefined" || !navigator.gpu) return;
 
     let mounted = false;
     let dispose: (() => void) | undefined;
@@ -33,7 +34,6 @@ import { base } from "../i18n";
         const renderer = createRenderer({ canvas });
         dispose = renderer.dispose;
         await renderer.ready;
-        canvas.classList.add("ready");
       } catch {
         // Keep static fallback cleanly when WebGPU adapter is unavailable
       }
@@ -48,17 +48,13 @@ import { base } from "../i18n";
         },
         { rootMargin: "320px 0px" },
       );
-      io.observe(host);
+      introDone.then(() => io.observe(host));
     } else {
-      void boot();
+      introDone.then(boot);
     }
 
-    window.addEventListener(
-      "pagehide",
-      () => {
-        dispose?.();
-      },
-      { once: true },
-    );
+    window.addEventListener("pagehide", (event) => {
+      if (!event.persisted) dispose?.();
+    });
   });
 </script>

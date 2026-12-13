@@ -1,0 +1,108 @@
+---
+interface Props { es: boolean }
+const { es } = Astro.props;
+---
+<svg class="cyclist" viewBox="0 -8 760 242" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="bike-jersey" x2="0.85" y2="1">
+      <stop stop-color="#93e5ff"/><stop offset="1" stop-color="#2374ca"/>
+    </linearGradient>
+    <linearGradient id="car-body" x2="0" y2="1">
+      <stop stop-color="#638eb5"/><stop offset=".48" stop-color="#264c73"/><stop offset="1" stop-color="#112943"/>
+    </linearGradient>
+    <radialGradient id="sensor-light">
+      <stop stop-color="#ffd099" stop-opacity=".9"/><stop offset="1" stop-color="#ff9f70" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g>
+    {Array.from({length:20},(_,i)=>(
+      <g transform={`translate(${i*39} ${13+i*43%95})`}>
+        <rect width="36" height="150" fill={i%2?"#102c47":"#10243e"}/>
+        {Array.from({length:6},(_,j)=><path d={`M5 ${10+j*13}H31`} stroke="#6192b1" stroke-width="4" stroke-dasharray="5 6" opacity={j%3===i%3?".48":".15"}/>)}
+      </g>
+    ))}
+  </g>
+  <path d="M0 160H760V260H0Z" fill="#0d1a2c"/>
+  <path d="M0 162H760M0 188H760" stroke="#49617a"/>
+  <path data-road d="M-60 205H760" stroke="#a8ccec" stroke-dasharray="26 34" stroke-width="3"/>
+  <g data-car>
+    <ellipse cx="210" cy="182" rx="207" ry="8" fill="#030918"/>
+    <path d="M0 149L7 100L48 92L122 51Q147 39 210 47Q239 49 317 93Q402 103 411 122L419 161L401 168H10Z" fill="url(#car-body)" stroke="#8cb8dd" stroke-width="2"/>
+    <path d="M69 92L127 58Q149 51 172 52L167 91ZM183 52Q217 47 298 92H185Z" fill="#081b30" stroke="#94b9d6" stroke-width="1.5"/>
+    <path d="M130 60L98 90H125L156 55ZM215 59L186 88H213L238 68Z" fill="#375571" opacity=".45"/>
+    <path d="M99 94L108 150H284L294 94M176 94V149M103 107H119M198 107H215" stroke="#93bddd" stroke-width="1.8" fill="none"/>
+    <path d="M277 92L280 82H302L305 96Z" fill="#446c90" stroke="#699cc6"/>
+    <path d="M379 115L408 122L411 132L388 128Z" fill="#def8ff"/>
+    <path d="M409 123L488 150L493 174L410 132Z" fill="#94caff" opacity=".12"/>
+    <path d="M6 110H39L22 123H6Z" fill="#ff7b6d"/>
+    <path d="M116 158H277M391 151H414" stroke="#b1d2e7" stroke-width="3"/>
+    {[73,340].map(x=><g transform={`translate(${x} 154)`}>
+      <circle r="34" fill="#050d17" stroke="#4a6b8b" stroke-width="2"/>
+      <circle r="23" fill="#22384e" stroke="#9db7ce" stroke-width="3"/>
+      <g data-rim>{[0,45,90,135].map(a=><path d="M-21 0H21" stroke="#b5cce0" stroke-width="4" transform={`rotate(${a})`}/>)}</g>
+      <circle r="7" fill="#091a2d"/>
+    </g>)}
+  </g>
+  <g transform="translate(325 0)">
+  <g fill="none">
+    {[250,369].map(x=><g transform={`translate(${x} 148)`}>
+      <circle r="37" stroke="#050913" stroke-width="6"/>
+      <circle r="35" stroke="#6594b9" stroke-width="2"/>
+      <circle r="38.5" stroke="#8ba9c6" stroke-width="1.3"/>
+      <g data-spokes stroke="#416481">
+        {Array.from({length:8},(_,i)=><path d="M-34 0H34" transform={`rotate(${i*22.5})`}/>)}
+        <path d="M0 -33V-29" stroke="#bde9ff" stroke-width="3"/>
+      </g>
+      <circle r="4" fill="#c9efff"/>
+    </g>)}
+    <path data-leg-back stroke="#3d5978" stroke-width="12"/>
+    <path d="M250 148L298 154L343 103L276 115L250 148M270 100L298 154M369 148L336 88L350 85" stroke="#60caff" stroke-width="5"/>
+    <path d="M336 88L356 85q14 5 1 16" stroke="#bddff2" stroke-width="4"/>
+    <path d="M256 99H282" stroke="#bfd8ec" stroke-width="6"/>
+    <circle cx="298" cy="154" r="10" fill="#102541" stroke="#7b9ec4" stroke-width="2"/>
+    <path data-crank stroke="#c2dbf5" stroke-width="3"/>
+    <path data-leg stroke="#b6ddff" stroke-width="12"/>
+    <path data-shorts stroke="#245487" stroke-width="18"/>
+    <path data-shoe stroke="#e6f6ff" stroke-width="7"/>
+    <g data-torso><path d="M268 88Q273 62 303 54Q318 50 321 66L282 96Z" fill="url(#bike-jersey)" stroke="#9ce6ff" stroke-width="1.5"/>
+    <path d="M307 58L319 48" stroke="#bce1ff" stroke-width="10"/>
+    </g><path data-arm stroke="#bce1ff" stroke-width="10"/>
+    <path d="M352 85L358 88" stroke="#6a9dbd" stroke-width="8"/>
+    <g data-head><path d="M316 40L337 37L338 49L332 59L320 54Z" fill="#b9d9ec"/>
+    <path d="M318 42L337 45" stroke="#163252" stroke-width="5"/>
+    <path d="M305 40Q307 24 322 24Q339 24 343 40L327 39L317 46Z" stroke="#a9e7ff" stroke-width="2" fill="#4ba1e3"/>
+    <path d="M315 32L323 29M327 30L333 32" stroke="#115793" stroke-width="3"/>
+  </g>
+
+    <g data-alert>
+      <circle cx="307" cy="39" r="25" fill="url(#sensor-light)"/>
+      <circle cx="307" cy="39" r="7" fill="#ff8836" stroke="#ffe6ad" stroke-width="3"/>
+      {[0,1,2].map(i=><path d={`M${293-i*13} ${30-i*6}q-11 ${10+i*5} 0 ${21+i*11}`} fill="none" stroke="#ffaf57" stroke-width="4"/>)}
+    </g>
+  </g>
+  <path d="M253 100V110H269" fill="none" stroke="#aac6e0" stroke-width="4"/>
+  <rect x="243" y="101" width="21" height="15" rx="4" fill="#0a1e39" stroke="#fff1cc" stroke-width="2"/>
+  <circle cx="247" cy="108" r="5" fill="#ffc761"/>
+  <g data-signal fill="none" stroke="#ffbd69" stroke-width="4">
+    {[0,1,2].map(i=><path d={`M${233-i*16} ${101-i*6}q-6 ${6+i*4} 0 ${12+i*9}`}/>)}
+  </g>
+  </g>
+</svg>
+<div class="proximity">
+  <label>{es?"Distancia trasera":"Rear distance"}
+    <input type="range" min="40" max="380" step="10" value="380" data-distance />
+  </label>
+  <output data-meters></output>
+</div>
+<div class="readout">
+  <span>{es?"Sensor bajo el sillín":"Under-seat sensor"}</span>
+  <strong class="rear-level"><span data-level></span> {es?"de 5 · Alerta trasera":"of 5 · Rear alert"}</strong>
+</div>
+<style>
+.proximity,.proximity label{display:flex;align-items:center;gap:12px;font-size:14px;color:#bed8ee}
+.proximity label,.proximity input{flex:1;min-width:0}
+.proximity input{accent-color:#96dfff;cursor:pointer;height:32px}
+.proximity output{font-family:var(--mono)}
+.rear-level {color:#ffbd69}
+</style>

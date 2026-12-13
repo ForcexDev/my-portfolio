@@ -9,8 +9,8 @@
   --ice: #94cdff;
   --line: rgba(148, 198, 255, 0.16);
   --sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --title: var(--sans);
   --serif: "Instrument Serif", Georgia, serif;
+  --title: var(--sans);
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --nebula-blue: #4299e1;
   scroll-behavior: smooth;
@@ -1207,7 +1207,14 @@ label svg {
 .radio-dock.minimized {width:auto;display:flex;padding:6px 8px;gap:8px;border-radius:14px;}
 .radio-dock.minimized .dock-art-wrap {width:36px;border-radius:6px;}
 .radio-dock.minimized :is(.dock-channel,.dock-titles,.dock-vol,.ctrl-btn,.min-icon) {display:none;}
-.radio-dock.minimized .dock-collapse {position:static;}
+.radio-dock.minimized .dock-collapse {
+  position: static;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.radio-dock.minimized .dock-controls {flex: none;}
+.radio-dock.minimized .dock-art-wrap {height: 36px;}
 .radio-dock.minimized .max-icon {display:block;}
 .radio-dock .radio-feedback:not(:empty) {position:absolute;bottom:calc(100% + 6px);right:0;width:min(300px,calc(100vw - 24px));padding:10px 14px;background:rgba(6, 13, 28, 0.96);border:1px solid rgba(114, 192, 255, 0.34);border-radius:9px;color:#e4f1ff;}
 
@@ -1276,10 +1283,7 @@ label svg {
   }
 }
 
-@media (max-width: 760px) {
-  .wrap {
-    width: 90%;
-  }
+@media (max-width: 960px) {
   .mast {
     --pill-w: 100%;
     --edge-shift: 0px;
@@ -1342,10 +1346,9 @@ label svg {
   #menu svg {
     width: 14px;
   }
-  /* Mobile morphed floating capsule: logo icon + 5 liquid icons + ES switcher */
+  /* Six equal touch targets, with room for the liquid rim at both ends. */
   .mast.morphed .mast-shell {
-    width: fit-content;
-    max-width: calc(100vw - 16px);
+    width: min(416px, calc(100vw - 16px));
   }
   .mast.morphed .mast-pill-bg {
     inset: 6px 0;
@@ -1365,12 +1368,26 @@ label svg {
   .mast.morphed .mast-nav {
     display: inline-flex;
     position: relative;
-    padding: 2px;
+    flex: 1;
+    min-width: 0;
+    padding: 3px;
     gap: 0;
   }
   .mast.morphed .mast-nav .nimbus-item {
-    height: 36px;
-    padding: 0 9px;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    padding: 0;
+  }
+  .mast.morphed .mast-nav .nimbus-drop {
+    top: 50%;
+    margin-top: calc(var(--drop-size) / -2);
+    height: var(--drop-size);
+  }
+  @media (max-width: 389px) {
+    .mast .language-picker summary img { display: none; }
+    .mast.morphed .mast-row { gap: 2px; padding-inline: 8px; }
   }
   .mast.morphed .mast-nav .nimbus-label {
     position: absolute;
@@ -1383,9 +1400,12 @@ label svg {
   .nav-actions {
     gap: 10px;
   }
-  .hero-actions {
-    margin-top: 22px;
-  }
+}
+
+@media (max-width: 760px) {
+  .wrap { width: 90%; }
+  .hero-actions { margin-top: 22px; }
+
   .radio-strip {
     display: grid;
     grid-template-columns: 44px 1fr auto;

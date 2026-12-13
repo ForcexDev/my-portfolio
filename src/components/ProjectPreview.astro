@@ -1,0 +1,54 @@
+---
+import { Icon } from "astro-icon/components";
+interface Props { es: boolean }
+const { es } = Astro.props;
+---
+<dialog id="project-preview" aria-labelledby="preview-title">
+  <header>
+    <strong id="preview-title"></strong>
+    <button type="button" data-zoom aria-pressed="false" aria-label={es ? "Tamaño original" : "Actual size"}>
+      <Icon name="lucide:zoom-in" />
+    </button>
+    <form method="dialog">
+      <button aria-label={es ? "Cerrar" : "Close"} autofocus><Icon name="lucide:x" /></button>
+    </form>
+  </header>
+  <div class="image-pane" tabindex="0"></div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#project-preview")!;
+  const pane = dialog.querySelector<HTMLElement>(".image-pane")!;
+  const zoom = dialog.querySelector<HTMLButtonElement>("[data-zoom]")!;
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-preview]")) {
+    button.addEventListener("click", () => {
+      const card = button.closest("article")!;
+      const image = new Image();
+      image.src = card.querySelector("img")!.src;
+      image.alt = card.querySelector("h3")!.textContent!;
+      dialog.querySelector("strong")!.textContent = image.alt;
+      pane.replaceChildren(image);
+      zoom.setAttribute("aria-pressed", "false");
+      dialog.showModal();
+      pane.scrollTo(0, 0);
+    });
+  }
+  zoom.addEventListener("click", () => {
+    const active = zoom.getAttribute("aria-pressed") !== "true";
+    zoom.setAttribute("aria-pressed", String(active));
+    pane.scrollTo((pane.scrollWidth - pane.clientWidth) / 2, 0);
+  });
+  dialog.addEventListener("click", e => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+<style>
+  dialog {margin:auto; width:min(1200px,96vw); max-width:96vw; max-height:94dvh; padding:0; color:var(--fg); border:1px solid #405976; background:#081426; border-radius:14px; overflow:hidden}
+  dialog::backdrop {background:#01040ee6;backdrop-filter:blur(9px)}
+  header {display:flex;align-items:center;gap:6px;padding:6px 10px 6px 18px}
+  strong {font-size:15px;margin-right:auto;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  button {width:42px;height:42px;display:grid;place-items:center;border-radius:8px}
+  button:hover,button[aria-pressed=true] {color:var(--ice);background:#153454}
+  .image-pane {overflow:auto;max-height:calc(94dvh - 56px);background:#030713}
+  .image-pane :global(img) {display:block;width:100%;height:auto;max-height:calc(94dvh - 56px);object-fit:contain;}
+  dialog:has([aria-pressed=true]) .image-pane :global(img) {width:auto;min-width:100%;max-height:none;max-width:none}
+</style>

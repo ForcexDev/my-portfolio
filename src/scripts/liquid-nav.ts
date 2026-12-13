@@ -9,6 +9,9 @@
  * - Pauses off-screen and respects prefers-reduced-motion
  */
 
+import { introDone } from "./intro-ready";
+import { linkProgram } from "./link-program";
+
 const PAD = 14;
 
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
@@ -81,7 +84,7 @@ export interface LiquidPillOptions {
   activeValue?: string;
 }
 
-function initGL(canvas: HTMLCanvasElement): GLContext | null {
+async function initGL(canvas: HTMLCanvasElement): Promise<GLContext | null> {
   const gl = canvas.getContext("webgl", {
     premultipliedAlpha: true,
     alpha: true,
@@ -94,7 +97,7 @@ function initGL(canvas: HTMLCanvasElement): GLContext | null {
     if (!shader) return null;
     gl.shaderSource(shader, src);
     gl.compileShader(shader);
-    return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+    return shader;
   };
 
   const vs = compile(gl.VERTEX_SHADER, VERT);
@@ -105,8 +108,7 @@ function initGL(canvas: HTMLCanvasElement): GLContext | null {
   if (!program) return null;
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!(await linkProgram(gl, program))) return null;
 
   gl.useProgram(program);
   const buf = gl.createBuffer();
@@ -172,7 +174,7 @@ export function mountLiquidPill(
     ready: false,
     w: 0,
     h: 0,
-    inView: true,
+    inView: false,
     externVisible: true,
     reduce: !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     raf: 0,
@@ -185,16 +187,15 @@ export function mountLiquidPill(
   const syBuf = new Float32Array(6);
   const ripsBuf = new Float32Array(24);
 
+  nav.dataset.gl = "off";
+  let requestedGL = false;
   if (canvas) {
-    s.glc = initGL(canvas);
-    nav.dataset.gl = s.glc ? "on" : "off";
     canvas.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
       s.glc = null;
       nav.dataset.gl = "off";
+      measure(true);
     });
-  } else {
-    nav.dataset.gl = "off";
   }
 
   function isActiveRendering() {
@@ -359,6 +360,15 @@ export function mountLiquidPill(
 
   function loop() {
     if (s.raf || !isActiveRendering()) return;
+    if (canvas && !requestedGL) {
+      requestedGL = true;
+      initGL(canvas).then((context) => {
+        if (!context || context.gl.isContextLost()) return;
+        s.glc = context;
+        nav.dataset.gl = "on";
+        measure(true);
+      });
+    }
     s.last = performance.now();
     const tick = (now: number) => {
       const dt = Math.min((now - s.last) / 1000, 1 / 30);
@@ -367,7 +377,7 @@ export function mountLiquidPill(
       draw();
       const busy =
         s.moving || s.rips.length > 0 || s.sats.length > 0 || s.mouse.s > 0.01;
-      if (isActiveRendering() && (!s.reduce || busy)) {
+      if (isActiveRendering() && ((!s.reduce && s.glc) || busy)) {
         s.raf = requestAnimationFrame(tick);
       } else {
         s.raf = 0;
@@ -382,8 +392,14 @@ export function mountLiquidPill(
     s.w = nav.offsetWidth;
     s.h = nav.offsetHeight;
     const T = s.t;
-    T.r = el.offsetHeight / 2;
-    T.q = Math.max(0, el.offsetWidth / 2 - T.r);
+    const compact =
+      nav.classList.contains("mast-nav") &&
+      matchMedia("(max-width: 960px)").matches;
+    // The shader's smooth union expands coincident circles by 13 / 4 px.
+    const diameter = compact ? Math.min(36, el.offsetWidth) : el.offsetHeight;
+    nav.style.setProperty("--drop-size", diameter + "px");
+    T.r = diameter / 2 - (compact && s.glc ? 3.25 : 0);
+    T.q = compact ? 0 : Math.max(0, el.offsetWidth / 2 - T.r);
     T.cy = PAD + el.offsetTop + el.offsetHeight / 2;
     const nx = PAD + el.offsetLeft + el.offsetWidth / 2;
 
@@ -501,7 +517,7 @@ export function mountLiquidPill(
     s.inView = entry.isIntersecting;
     if (isActiveRendering()) loop();
   });
-  io.observe(nav);
+  introDone.then(() => io.observe(nav));
 
   let lastW = -1;
   const ro = new ResizeObserver(() => {

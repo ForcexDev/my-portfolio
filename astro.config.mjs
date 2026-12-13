@@ -11,6 +11,9 @@ export default defineConfig({
   trailingSlash: "ignore",
   build: { format: "file" },
   integrations: [icon({ iconDir: "public/icons" }), mdx(), sitemap()],
-  vite: { plugins: [tailwind(), wgslVitePlugin()] },
+  vite: {
+    optimizeDeps: { include: ["vgpu", "pdfjs-dist"] },
+    plugins: [tailwind(), wgslVitePlugin()],
+  },
   devToolbar: { enabled: false },
 });

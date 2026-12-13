@@ -11,8 +11,8 @@ dist/
 .env.production
 
 # CV: la fuente LaTeX se queda local, aqui solo se publica el PDF
-# (public/cv/ForcexDev-CV.pdf)
-cv/
+# (public/documents/Ezequiel-Morales-CV.pdf)
+/cv/
 
 # sistema
 .DS_Store

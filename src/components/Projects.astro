@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import ProjectPreview from "./ProjectPreview.astro";
+import Lab from "./Lab.astro";
 import projects from "../data/projects.json";
 import { base, translate, type Language } from "../i18n";
 
@@ -21,8 +23,7 @@ const cover = (p: ProjectEntry) =>
   base + (p.id === 1 ? "media/chess-match.webp" : p.image);
 
 const featuredProjects = projectList.filter((p) => Boolean(p.featured));
-const archiveProjects = projectList.filter((p) => !p.featured);
-
+const lab = projectList.filter(p => !p.featured);
 const featuredClass = (index: number) =>
   index === 2 ? "bento-card bento-wide" : "bento-card bento-flagship";
 ---
@@ -62,7 +63,7 @@ const featuredClass = (index: number) =>
           style={`--rd:${index * 90}ms`}
         >
           <a
-            class="bento-media"
+            class:list={["bento-media", { "product-shot": [8,9,12].includes(p.id) }]}
             href={primaryHref}
             target={isExternalPrimary ? "_blank" : undefined}
             rel={isExternalPrimary ? "noopener noreferrer" : undefined}
@@ -131,6 +132,10 @@ const featuredClass = (index: number) =>
                   GitHub
                 </a>
               )}
+              <button class="preview-btn" type="button" data-preview aria-haspopup="dialog"
+                aria-label={`${es ? "Ampliar captura" : "Enlarge image"} · ${t(p.titleKey)}`}>
+                <Icon name="lucide:expand" />
+              </button>
             </div>
           </div>
         </article>
@@ -138,72 +143,16 @@ const featuredClass = (index: number) =>
     })}
   </div>
 
+  <ProjectPreview es={es} />
   <div class="repo-archive" data-reveal style="--rd:120ms">
     <div class="repo-head">
       <h3>{es ? "Laboratorio y repositorios" : "Lab & repositories"}</h3>
       <span class="repo-count">
-        {String(archiveProjects.length).padStart(2, "0")}
+        {String(lab.length).padStart(2, "0")}
       </span>
     </div>
 
-    <div class="repo-th" aria-hidden="true">
-      <span>{es ? "Repositorio" : "Repository"}</span>
-      <span>{es ? "Enfoque" : "Focus"}</span>
-      <span>{es ? "Vista" : "Preview"}</span>
-    </div>
-
-    <div class="repo-list" data-archive-list>
-      {archiveProjects.map((p, index) => (
-        <article
-          class="repo-row"
-          data-archive-row
-          data-active={index === 0 ? "" : undefined}
-          data-cursor={p.github?"GitHub":"Web"}
-        >
-          <div class="repo-title-col">
-            <span class="repo-ix">{String(index + 1).padStart(2, "0")}</span>
-            <div class="repo-title-wrap">
-              <h4>{t(p.titleKey)}</h4>
-              <p class="repo-tags">{p.tags.join(" · ")}</p>
-            </div>
-          </div>
-
-          <div class="repo-desc-col">
-            <p>{t(p.descKey)}</p>
-            <a
-              class="repo-link"
-              href={p.github || p.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor={p.github?"GitHub":"Web"}
-            >
-              <Icon name={p.github?"simple-icons:github":"lucide:globe"} />
-              <span class="hover-ul">
-                {p.github?(es?"Explorar repositorio":"Explore repository"):(es?"Visitar proyecto":"Visit project")}
-              </span>
-              <Icon name="lucide:arrow-up-right" class="repo-arrow" />
-            </a>
-          </div>
-        </article>
-      ))}
-
-      <div class="repo-stage" data-archive-stage aria-hidden="true">
-        <div class="repo-stage-frame">
-          {archiveProjects.map((p, index) => (
-            <img
-              data-archive-preview
-              data-active={index === 0 ? "" : undefined}
-              src={cover(p)}
-              alt=""
-              width="320"
-              height="200"
-              loading="lazy"
-              decoding="async"
-            />
-          ))}
-        </div>
-      </div>
-    </div>
+    <Lab lang={lang} />
   </div>
 </section>
 
@@ -257,7 +206,8 @@ const featuredClass = (index: number) =>
 
   .bento-media {
     position: relative;
-    display: block;
+    display: grid;
+    place-items: center;
     overflow: hidden;
     background: rgba(4, 10, 22, 0.45);
     aspect-ratio: 16 / 9;
@@ -266,38 +216,45 @@ const featuredClass = (index: number) =>
 
   .bento-wide .bento-media {
     aspect-ratio: auto;
-    height: 100%;
+    align-self: stretch;
     min-height: 260px;
     border-bottom: 0;
     border-right: 1px solid rgba(148, 204, 255, 0.14);
-  }
-
-  .bento-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      transparent 58%,
-      rgba(5, 12, 25, 0.42) 100%
-    );
-    pointer-events: none;
   }
 
   .bento-media img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: top center;
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    object-fit: contain;
   }
 
-  .bento-card:hover .bento-media img,
-  .bento-card:focus-within .bento-media img {
-    transform: scale(1.035);
+  .product-shot {
+    padding: clamp(12px, 1.65vw, 26px);
+    background: radial-gradient(ellipse at 50% 0%, #21436a, #0b182f 80%);
+  }
+  .product-shot img {
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 8px 22px #01071577, 0 0 0 1px #9acfff33;
+    transition: transform .42s ease;
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .product-shot:hover img { transform: translateY(-3px); }
   }
 
+  .preview-btn {
+    margin-left: auto;
+    width: 38px;
+    height: 38px;
+    background: #061429dc;
+    border:1px solid #84c7ff55;
+    color:#d2eaff;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+  }
+  .preview-btn:hover, .preview-btn:focus-visible { background:#183f65; }
   .bento-body {
     display: flex;
     flex-direction: column;
@@ -406,7 +363,8 @@ const featuredClass = (index: number) =>
   }
 
   .repo-head h3 {
-    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.15;
+    font-size: clamp(25px, 3vw, 38px);
     font-weight: 600;
     letter-spacing: -0.022em;
     color: #e8f3ff;
@@ -417,197 +375,6 @@ const featuredClass = (index: number) =>
     font-variant-numeric: tabular-nums;
     color: var(--ice);
     letter-spacing: 0.08em;
-  }
-
-  .repo-th,
-  .repo-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) 220px;
-    gap: 28px;
-    align-items: center;
-  }
-
-  .repo-th {
-    padding: 13px 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #8fb1d4;
-  }
-
-  .repo-list {
-    position: relative;
-  }
-
-  .repo-row {
-    position: relative;
-    padding: clamp(24px, 3vw, 34px) 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .repo-row::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(50% - 50vw);
-    right: calc(50% - 50vw);
-    background: linear-gradient(
-      90deg,
-      rgba(12, 26, 52, 0.56) 0%,
-      rgba(18, 40, 78, 0.44) 55%,
-      rgba(10, 22, 44, 0.56) 100%
-    );
-    border-block: 1px solid rgba(114, 196, 255, 0.14);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.42s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  .repo-row > * {
-    position: relative;
-    z-index: 1;
-    opacity: 0.58;
-    transition:
-      opacity 0.42s cubic-bezier(0.65, 0, 0.35, 1),
-      transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .repo-row[data-active]::before,
-  .repo-row[data-active] > *,
-  .repo-row:focus-within::before,
-  .repo-row:focus-within > * {
-    opacity: 1;
-  }
-
-  .repo-title-col {
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
-    min-width: 0;
-  }
-
-  .repo-row[data-active] .repo-title-col {
-    transform: translateX(6px);
-  }
-
-  .repo-ix {
-    flex: none;
-    font: 500 12.5px var(--mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--ice);
-    padding-top: 6px;
-    letter-spacing: 0.06em;
-  }
-
-  .repo-title-wrap {
-    min-width: 0;
-  }
-
-  .repo-title-wrap h4 {
-    margin: 0;
-    font-family: var(--title);
-    font-size: clamp(21px, 2.2vw, 30px);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.024em;
-    color: #f4f9ff;
-  }
-
-  .repo-tags {
-    margin-top: 6px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: #93c4f2;
-  }
-
-  .repo-desc-col {
-    position: static;
-    display: grid;
-    gap: 12px;
-    align-content: start;
-  }
-
-  .repo-desc-col p {
-    position: relative;
-    z-index: 1;
-    font-size: 14.5px;
-    line-height: 1.58;
-    color: #c2d6ec;
-    max-width: 52ch;
-  }
-
-  .repo-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    width: fit-content;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #e4f2ff;
-  }
-
-  .repo-link::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-  }
-
-  .repo-link svg {
-    width: 14px;
-    height: 14px;
-    color: var(--ice);
-    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .repo-row:hover .repo-arrow,
-  .repo-row:focus-within .repo-arrow {
-    transform: translate(2px, -2px);
-  }
-
-  /* Gliding floating visual preview tracking the active row */
-  .repo-stage {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 214px;
-    height: 134px;
-    z-index: 2;
-    pointer-events: none;
-    transform: translate3d(0, calc(var(--oy, 86px) - 50%), 0);
-    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .repo-stage-frame {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 1px solid rgba(124, 198, 255, 0.32);
-    background: rgba(5, 11, 24, 0.92);
-    box-shadow: 0 18px 34px -14px rgba(1, 5, 16, 0.85);
-  }
-
-  .repo-stage-frame img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transform: scale(0.92);
-    transition:
-      opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .repo-stage-frame img[data-active] {
-    opacity: 1;
-    transform: scale(1);
   }
 
   @media (max-width: 1024px) {
@@ -624,17 +391,6 @@ const featuredClass = (index: number) =>
       grid-column: 1 / -1;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     }
-
-    .repo-th,
-    .repo-row {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 20px;
-    }
-
-    .repo-th span:last-child,
-    .repo-stage {
-      display: none;
-    }
   }
 
   @media (max-width: 680px) {
@@ -649,7 +405,7 @@ const featuredClass = (index: number) =>
     }
 
     .bento-wide .bento-media {
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       min-height: 0;
       border-right: 0;
       border-bottom: 1px solid rgba(148, 204, 255, 0.14);
@@ -657,20 +413,6 @@ const featuredClass = (index: number) =>
 
     .bento-body {
       padding: 18px 20px 20px;
-    }
-
-    .repo-th {
-      display: none;
-    }
-
-    .repo-row {
-      grid-template-columns: 1fr;
-      gap: 12px;
-      padding: 20px 0;
-    }
-
-    .repo-row[data-active] .repo-title-col {
-      transform: none;
     }
   }
 </style>

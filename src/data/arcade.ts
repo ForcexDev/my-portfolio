@@ -2,10 +2,10 @@ export const games = [
   {
     key: "mk",
     name: "Mortal Kombat",
-    title: "Techno Syndrome",
+    title: "Original Arcade Soundtrack",
     genre: "Midway · 1992",
     art: "media/arcade/mk.webp",
-    id: "EAwWPadFsOA",
+    id: "Zr1AxwvDrdw",
   },
   {
     key: "doom",

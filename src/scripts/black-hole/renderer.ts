@@ -28,7 +28,7 @@ const TARGET_FPS = 60;
 const FRAME_PACING_EPSILON_MS = 2;
 
 const MIN_FRAME_INTERVAL_MS = 1000 / TARGET_FPS - FRAME_PACING_EPSILON_MS;
-const MOBILE_QUERY = "(max-width: 767px)";
+const MOBILE_QUERY = "(max-width: 1100px)";
 
 interface RendererOptions {
   canvas: HTMLCanvasElement;
@@ -53,9 +53,9 @@ export function createRenderer({ canvas }: RendererOptions) {
         ? {
             centerX: 0,
             centerY: 0,
-            cameraRoll: 0,
+            cameraRoll: -0.27,
             mouseYaw: 0,
-            centerFade: 1,
+            centerFade: 0,
           }
         : desktopLayout
     );
@@ -66,6 +66,7 @@ export function createRenderer({ canvas }: RendererOptions) {
   settings.bloom.strength *= bloomScale;
 
   let disposed = false;
+  let presented = false;
 
   let api: VgpuApi | undefined;
   let gpu: Gpu | undefined;
@@ -143,8 +144,12 @@ export function createRenderer({ canvas }: RendererOptions) {
         lastPresentedAt = timestamp;
         try {
           vgpu.frame(activeGpu, renderFrame);
-        } catch (error) {
-          handleFailure(error);
+          if (!presented) {
+            presented = true;
+            canvas.classList.add("ready");
+          }
+        } catch {
+          dispose();
         }
       }
       if (!stopped) frameHandle = requestAnimationFrame(tick);
@@ -220,8 +225,8 @@ export function createRenderer({ canvas }: RendererOptions) {
       targets = nextTargets;
       destroyTargets(previousTargets);
       forceBake = true;
-    } catch (error) {
-      handleFailure(error);
+    } catch {
+      dispose();
     }
   };
   const resize = (size: RenderSize) => {
@@ -240,6 +245,7 @@ export function createRenderer({ canvas }: RendererOptions) {
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    canvas.classList.remove("ready");
     loop?.stop();
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
     observer?.disconnect();
@@ -264,6 +270,8 @@ export function createRenderer({ canvas }: RendererOptions) {
       return;
     }
     gpu = nextGpu;
+    void gpu.lost.then(dispose);
+    gpu.onError(dispose);
     api = vgpu;
     surface = vgpu.surface(gpu, canvas, { dpr: 1 });
     effects = createEffects(vgpu, gpu);
@@ -300,14 +308,10 @@ export function createRenderer({ canvas }: RendererOptions) {
     reconcileLoop();
   };
 
-  function handleFailure(error: unknown): never {
-    dispose();
-    throw error;
-  }
-
   const ready = initialize().catch((error: unknown) => {
     if (disposed) return;
-    handleFailure(error);
+    dispose();
+    throw error;
   });
 
   return { ready, dispose };

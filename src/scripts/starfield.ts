@@ -1,3 +1,5 @@
+import { linkProgram } from "./link-program";
+
 const VERTEX =
   "attribute vec2 point;void main(){gl_Position=vec4(point,0.,1.);}";
 
@@ -44,7 +46,7 @@ void main() {
   gl_FragColor = vec4(color, 1.0);
 }`;
 
-export function initStarfield() {
+export async function initStarfield() {
   const canvas = document.getElementById("starfield") as HTMLCanvasElement | null;
   if (!canvas) return;
 
@@ -66,8 +68,7 @@ export function initStarfield() {
   const program = gl.createProgram()!;
   gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  if (!(await linkProgram(gl, program))) return;
 
   gl.useProgram(program);
   const buffer = gl.createBuffer();

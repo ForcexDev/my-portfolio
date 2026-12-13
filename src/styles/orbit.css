@@ -194,8 +194,8 @@ main {
     animation: orbit-actions-in 0.75s 310ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  html:not([data-boot="ready"]):not([data-boot="skip"]) .hero-rise,
-  html:not([data-boot="ready"]):not([data-boot="skip"]) .hero-actions {
+  html[data-boot="loading"] .hero-rise,
+  html[data-boot="loading"] .hero-actions {
     animation-play-state: paused;
   }
 
@@ -947,9 +947,7 @@ html[data-motion="ready"] [data-reveal]:not([data-in]) {
   display: block;
   width: min(100%, 440px);
   height: auto;
-  margin-top: 20px;
-  mask-image: linear-gradient(#000 0 66%, transparent 100%);
-  -webkit-mask-image: linear-gradient(#000 0 66%, transparent 100%);
+  margin: 20px auto 0;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -1456,9 +1454,8 @@ html[data-motion="ready"] [data-reveal]:not([data-in]) {
   }
 
   .contact-globe {
-    max-height: 215px;
-    max-width: 340px;
-    margin: -4px auto -8px;
+    width: min(100%, 300px);
+    margin: 12px auto 0;
   }
 
   .profile-dock {
@@ -1475,7 +1472,7 @@ html[data-motion="ready"] [data-reveal]:not([data-in]) {
 
   .orbital-footer {
     min-height: 620px;
-    padding: 44px 0 280px;
+    padding: 44px 0 100px;
   }
 
   .footer-monument {
@@ -1492,6 +1489,8 @@ html[data-motion="ready"] [data-reveal]:not([data-in]) {
   }
 
   .footer-line {
+    flex-wrap: wrap;
+    gap: 10px;
     margin-top: 22px;
   }
 }
@@ -1504,4 +1503,35 @@ html[data-motion="ready"] [data-reveal]:not([data-in]) {
   .skill-grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 1100px) {
+  .orbital-footer {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: max(74px, env(safe-area-inset-bottom));
+  }
+  .black-hole-scene {
+    order: 1;
+    position: relative;
+    flex: none;
+    width: 100%;
+    height: min(76vw, 380px);
+    background-color: transparent;
+    background-image: var(--bh-mobile);
+    background-position: center;
+    background-size: contain;
+    mask-image: linear-gradient(transparent, black 16% 84%, transparent);
+  }
+  .footer-monument { margin-bottom: 4px; }
+}
+
+@media (min-width: 1101px) and (max-width: 1850px) {
+  .orbital-footer::after {
+    background: linear-gradient(#02050eaa 0 36%, transparent 74%);
+  }
+}
+@media (max-width: 360px) {
+  .profile-dock { column-gap: 6px; }
+  .profile-dock a { gap: 7px; font-size: 13px; }
 }

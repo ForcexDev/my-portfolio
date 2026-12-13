@@ -7,15 +7,16 @@ type Player = {
   pauseVideo(): void;
   loadVideoById(id: string): void;
   setVolume(v: number): void;
+  destroy(): void;
 };
 type Options = {
-  videoId: string;
   width: number;
   height: number;
   events: {
     onReady: (e: { target: Player }) => void;
     onStateChange: (e: { data: number }) => void;
     onError: () => void;
+    onAutoplayBlocked: () => void;
   };
 };
 
@@ -69,7 +70,12 @@ let gameIndex = games.findIndex(
 let resumeStation = false;
 let localFallback = false;
 let playbackVersion = 0;
-let minimized = false;
+const compactPlayer = matchMedia("(max-width: 960px)");
+let minimized = compactPlayer.matches;
+compactPlayer.addEventListener("change", ({ matches }) => {
+  minimized = matches;
+  syncMinimized();
+});
 let currentVol = 30;
 let lastVol = 30;
 
@@ -95,6 +101,7 @@ function currentTrack(): Track {
   return stations[selection];
 }
 let player: Player | undefined;
+let pendingPlayer: Player | undefined;
 let timeout: number;
 
 function applyVolume(val: number) {
@@ -237,11 +244,22 @@ function updateScrollHandoff() {
 function failed() {
   if (!requested) return;
   const track = currentTrack();
+  if (loading && track.id) {
+    // A blocked iframe may never emit ready. Let retry create a clean player.
+    loading = false;
+    pendingPlayer?.destroy();
+    pendingPlayer = undefined;
+    if (!yt.YT?.Player) document.getElementById("youtube-api")?.remove();
+  }
   stop();
   feedback.textContent = isEs()
     ? "No se pudo reproducir la pista. "
     : "The track could not play. ";
   if (track.id) {
+    const retry = document.createElement("button");
+    retry.textContent = isEs() ? "Reintentar" : "Retry";
+    retry.onclick = () => start(true);
+    feedback.append(retry, " · ");
     const link = document.createElement("a");
     link.href = "https://www.youtube.com/watch?v=" + track.id;
     link.target = "_blank";
@@ -263,18 +281,21 @@ function failed() {
 }
 
 function createPlayer() {
-  if (!yt.YT || player || !loading) return;
-  new yt.YT.Player("radio-player", {
+  if (!yt.YT?.Player || player || pendingPlayer || !loading) return;
+  pendingPlayer = new yt.YT.Player("radio-player", {
     width: 1,
     height: 1,
-    videoId: currentTrack().id || stations[selection].id,
     events: {
       onReady: ({ target }) => {
+        if (pendingPlayer !== target) return;
+        pendingPlayer = undefined;
         player = target;
         loading = false;
         target.setVolume(currentVol);
         const id = currentTrack().id;
-        if (requested && id) target.loadVideoById(id);
+        if (requested && id) {
+          target.loadVideoById(id);
+        }
       },
       onStateChange: ({ data }) => {
         if (
@@ -301,6 +322,9 @@ function createPlayer() {
           clearTimeout(timeout);
         }
         paint();
+      },
+      onAutoplayBlocked: () => {
+        if (!playing && currentTrack().id) failed();
       },
       onError: () => {
         const id = player?.getVideoData()?.video_id;
@@ -336,14 +360,18 @@ function start(change = false) {
   paint();
   feedback.textContent = isEs() ? "Cargando audio…" : "Loading audio…";
   clearTimeout(timeout);
-  timeout = window.setTimeout(failed, 15000);
+  timeout = window.setTimeout(failed, 9000);
   if (player) {
     if (change || player.getVideoData()?.video_id !== track.id)
       player.loadVideoById(track.id!);
     else player.playVideo();
     return;
   }
-  if (loading) return;
+  preparePlayer();
+}
+
+function preparePlayer() {
+  if (player || loading) return;
   loading = true;
   if (yt.YT?.Player) {
     createPlayer();
@@ -360,6 +388,13 @@ function start(change = false) {
       if (currentTrack().id) failed();
     };
     document.head.append(script);
+  }
+}
+
+// Prepare the iframe on intent so a tap can play directly, including on iOS.
+for (const control of [...playBtns, ...covers]) {
+  for (const event of ["pointerenter", "focus", "touchstart"]) {
+    control.addEventListener(event, preparePlayer, { once: true, passive: true });
   }
 }
 

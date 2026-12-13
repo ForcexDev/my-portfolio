@@ -1,4 +1,5 @@
 import { gsap } from "gsap";
+import { introDone } from "./intro-ready";
 
 const Z_FAR = -2400;
 const Z_NEAR = 780;
@@ -59,6 +60,7 @@ export function initArcadeViews() {
   };
 
   const syncPlayback = () => {
+    hub.toggleAttribute("data-visible", visible);
     const activeTunnel = tunnelPanel ? !tunnelPanel.hidden : false;
     const play = activeTunnel && visible && !reduceMotion;
     tweens.forEach((t) => {
@@ -141,14 +143,16 @@ export function initArcadeViews() {
   });
 
   if (typeof IntersectionObserver !== "undefined") {
-    new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
         syncPlayback();
       },
       { rootMargin: "120px 0px" },
-    ).observe(hub);
+    );
+    introDone.then(() => observer.observe(hub));
   } else {
     visible = true;
+    syncPlayback();
   }
 }

@@ -1,0 +1,85 @@
+---
+import { Icon } from "astro-icon/components";
+import { translate, type Language } from "../i18n";
+import projects from "../data/projects.json";
+import habits from "../data/habits.json";
+import MemoryLab from "./MemoryLab.astro";
+import Fleet from "./Fleet.astro";
+import Network from "./Network.astro";
+import Cyclist from "./Cyclist.astro";
+import "../styles/lab.css";
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const es = lang === "es";
+const t = translate(lang);
+const panels = [
+  { id: 10, key: "memory", options: ["First-Fit", "Best-Fit", "Worst-Fit"] },
+  { id: 6, key: "fleet", options: ["Bus 01", "Bus 02", "Bus 03"] },
+  { id: 11, key: "bike", options: [] },
+  { id: 2, key: "sort", options: es ? ["Original", "Ordenada", "Inversa"] : ["Original", "Sorted", "Reversed"] },
+  { id: 3, key: "network", options: es ? ["Estable", "Fallo", "Respaldo"] : ["Stable", "Failure", "Backup"] },
+  { id: 4, key: "habits", options: es ? ["Remoto", "Híbrido", "Presencial"] : ["Remote", "Hybrid", "On site"] },
+];
+const groups = [habits.remote, habits.hybrid, habits.office];
+const decimal = new Intl.NumberFormat(es ? "es-CL" : "en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// BubblesortRondas.java · original input, then best and worst case.
+const bars = [6,3,1,5,8,2,5,9,8,6,3,24,54,5778,78,747];
+---
+<div class="lab-grid">
+{panels.map(({id,key,options}) => {
+  const p = projects.find(item => item.id === id)!;
+  return (
+    <article class="experiment" data-experiment={key} data-reveal>
+      <div class="lab-copy">
+        <div class="bento-stack">{p.tags.join(" · ")}</div>
+        <h4>{t(p.titleKey)}</h4>
+        <p>{t(p.descKey)}</p>
+        <a href={p.github || p.liveUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name={p.github ? "simple-icons:github" : "lucide:globe"} />
+          {p.github ? (es ? "Ver código" : "View source") : (es ? "Ver prototipo" : "View prototype")}
+          <Icon name="lucide:arrow-up-right" />
+        </a>
+      </div>
+      <fieldset>
+        <legend class="sr-only">{t(p.titleKey)}</legend>
+        {options.length > 0 && <div class:list={["lab-options", {policies: key === "memory"}]}>
+          {options.map((option, i) => (
+            <label>
+              <input type="radio" name={key} checked={i===0} value={i} />
+              {option}
+            </label>
+          ))}
+        </div>}
+        {key === "memory" && <MemoryLab es={es} />}
+        {key === "fleet" && <Fleet es={es} />}
+        {key === "bike" && <Cyclist es={es} />}
+        {key === "sort" && (
+          <div>
+            <div class="sort-sequence" data-values></div>
+            <div class="sort-bars" aria-hidden="true">
+              {bars.map((val,i) => <i data-val={val} style={`height:${10+Math.log10(val)*23}%;left:${i/bars.length*100}%`} title={String(val)}></i>)}
+            </div>
+            <p class="readout">
+              <span>16 {es ? "valores" : "values"} · <b data-rounds></b> {es?"rondas":"passes"}</span>
+              <strong><span data-swaps></span> {es?"intercambios":"swaps"}</strong>
+            </p>
+          </div>
+        )}
+        {key === "network" && <Network es={es} />}
+        {key === "habits" && groups.map((group,i) => (
+          <div data-panel={i}>
+            <svg class="scatter" viewBox="0 0 480 180" aria-hidden="true">
+              {[0,5,10].map(v => <g><path d={`M30 ${148-v*13}H462`} stroke="#35506a" stroke-dasharray="3 5"/><text x="4" y={153-v*13}>{v}</text></g>)}
+              {[0,3,6,9,12].map(v => <text x={30+v*36} y="172" text-anchor="middle">{v}</text>)}
+              {group.map(([x,y]) => <circle cx={30+x*36} cy={148-y*13} r="3.5" />)}
+            </svg>
+            <p class="readout"><span>{group.length} {es?"personas · horas online/día":"people · hours online/day"}</span><strong>{es?"Media":"Mean"} {decimal.format(group.reduce((sum,row)=>sum+row[1],0)/group.length)}/10</strong></p>
+          </div>
+        ))}
+      </fieldset>
+    </article>
+  );
+})}
+</div>
+<script src="../scripts/lab.ts"></script>

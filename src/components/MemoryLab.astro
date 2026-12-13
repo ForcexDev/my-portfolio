@@ -1,0 +1,120 @@
+---
+interface Props {
+  es: boolean;
+}
+const { es } = Astro.props;
+// A single allocation in a 256 B arena. Each cell represents eight bytes.
+const gaps = [
+  { start: 2, size: 8 },
+  { start: 13, size: 5 },
+  { start: 20, size: 11 },
+];
+const request = 4;
+const fits = gaps.filter((g) => g.size >= request);
+const choices = [
+  fits[0],
+  fits.reduce((a, b) => (a.size <= b.size ? a : b)),
+  fits.reduce((a, b) => (a.size >= b.size ? a : b)),
+];
+---
+<div class="gap-sizes" aria-hidden="true">
+  {gaps.map(g => <span style={`grid-column:${g.start+1}/span ${g.size}`}>{g.size * 8} B</span>)}
+</div>
+<div class="memory" aria-hidden="true">
+      {Array.from({length:32}, (_,i) => (
+        <span data-gap={choices.findIndex(g => i >= g.start && i < g.start + g.size)} data-block={choices.findIndex(g => i >= g.start && i < g.start + request)} class:list={{free:gaps.some(g => i >= g.start && i < g.start + g.size)}}></span>
+      ))}
+          </div>
+    <div class="scale" aria-hidden="true"><span>0 B</span><span>128 B</span><span>256 B</span></div>
+    <div class="memory-key" aria-hidden="true">
+      <span>{es ? "Ocupado" : "Used"}</span>
+      <span>{es ? "Libre" : "Free"}</span>
+      <span>{es ? "Proceso" : "Process"}</span>
+    </div>
+    <div aria-live="polite">
+      {choices.map((g,i) => (
+        <p class="allocation-result" data-panel={i}>
+          {es ? ["Primer hueco disponible", "Menor hueco suficiente", "Mayor hueco disponible"][i]
+              : ["First available gap", "Smallest fitting gap", "Largest available gap"][i]}
+          <strong>{g.size * 8} B → {(g.size - request) * 8} B {es ? "libres" : "left"}</strong>
+        </p>
+      ))}
+    </div>
+
+<style>
+  .gap-sizes {
+    display:grid;
+    grid-template-columns:repeat(32,1fr);
+    font:12px var(--mono);
+    color:#a8c6e0;
+    text-align:center;
+  }
+  .memory {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+    height: 70px;
+    margin-top: 8px;
+  }
+  .memory span {
+    margin-inline: 1px;
+    border-radius: 2px;
+    background: #476384;
+  }
+  .memory .free {
+    background: #142f50;
+    border: 1px solid #7dbeff29;
+  }
+  @media(prefers-reduced-motion:no-preference){.memory span { transition: background-color .32s, box-shadow .32s, border-color .32s; }}
+  .memory .selected { background:#215281; border-color:#76c5ff9c; }
+  .memory .free.active {background:#86dcff; box-shadow:0 0 12px #42c7ff50;}
+  .scale,
+  .allocation-result {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .scale {
+    font: 12px var(--mono);
+    color: #9bb6d1;
+    margin-top: 8px;
+  }
+  .memory-key {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    color: var(--dim);
+    font-size: 12px;
+  }
+  .memory-key span::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    background: #476384;
+    border-radius: 2px;
+  }
+  .memory-key span:nth-child(2)::before {
+    background: #142f50;
+    border: 1px solid #7dbeff55;
+  }
+  .memory-key span:last-child::before {
+    background: #86dcff;
+  }
+  .allocation-result {
+    display: flex;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  strong {
+    color: #9bdfff;
+    font-weight: 500;
+  }
+  @media (max-width: 760px) {
+    .allocation-result {
+      flex-direction: column;
+    }
+  }
+</style>

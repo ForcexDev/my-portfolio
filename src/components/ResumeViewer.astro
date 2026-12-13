@@ -150,4 +150,12 @@ const es = Astro.props.lang === "es",
     font-variant-numeric: tabular-nums;
     font-size: 14px;
   }
+  @media (max-width: 420px) {
+    .resume-reader header, .resume-reader footer {
+      gap: 4px;
+      padding: 8px;
+    }
+    .resume-reader output { font-size: 13px; }
+    .resume-reader footer { flex-wrap: wrap; }
+  }
 </style>

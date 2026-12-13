@@ -18,5 +18,8 @@ const posters = variant === "footer" ? "media/earth/footer" : "media/earth/hero"
 </div>
 <script>
   import { observeEarth } from "../scripts/earth";
-  document.querySelectorAll<HTMLElement>(".earth-scene").forEach(observeEarth);
+  import { introDone } from "../scripts/intro-ready";
+  introDone.then(() => {
+    document.querySelectorAll<HTMLElement>(".earth-scene").forEach(observeEarth);
+  });
 </script>

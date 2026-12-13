@@ -14,19 +14,6 @@ const windowed = (y: number, H: number, a: number, b: number) => {
   return clamp01((a * H - y) / span);
 };
 
-const nearestRow = (centers: readonly number[], mid: number) => {
-  let best = 0;
-  let dist = Infinity;
-  for (let i = 0; i < centers.length; i++) {
-    const d = Math.abs(centers[i] - mid);
-    if (d < dist) {
-      dist = d;
-      best = i;
-    }
-  }
-  return best;
-};
-
 export function initOrbitalMotion() {
   if (typeof window === "undefined") return;
 
@@ -47,29 +34,12 @@ export function initOrbitalMotion() {
   const readEls = Array.from(
     mainEl.querySelectorAll<HTMLElement>("[data-reading]"),
   );
-  const archiveList = mainEl.querySelector<HTMLElement>("[data-archive-list]");
-  const archiveRows = archiveList
-    ? Array.from(archiveList.querySelectorAll<HTMLElement>("[data-archive-row]"))
-    : [];
-  const archiveStage = archiveList?.querySelector<HTMLElement>(
-    "[data-archive-stage]",
-  );
-  const archiveImgs = archiveStage
-    ? Array.from(
-        archiveStage.querySelectorAll<HTMLElement>("[data-archive-preview]"),
-      )
-    : [];
-
   const cursorEl = document.getElementById("orbital-cursor");
   const cursorText = cursorEl?.querySelector<HTMLElement>("span") ?? null;
 
   const state = {
     H: window.innerHeight || 800,
     readOff: [] as number[],
-    rowMid: [] as number[],
-    rowLocal: [] as number[],
-    activeRow: -1,
-    hoverRow: -1,
     ready: false,
     top: 0,
     last: 0,
@@ -168,36 +138,7 @@ export function initOrbitalMotion() {
       put(el, "--q", q.toFixed(4));
     }
 
-    // 2. Archive illuminated rows + gliding floating preview
-    if (archiveRows.length) {
-      const nextActive =
-        state.hoverRow >= 0
-          ? state.hoverRow
-          : fine
-            ? 0
-            : nearestRow(
-                state.rowMid.map((m) => top + m),
-                H * 0.52,
-              );
-      if (nextActive !== state.activeRow) {
-        state.activeRow = nextActive;
-        archiveRows.forEach((row, idx) =>
-          flag(row, "data-active", idx === nextActive),
-        );
-        archiveImgs.forEach((img, idx) =>
-          flag(img, "data-active", idx === nextActive),
-        );
-        if (archiveStage) {
-          put(
-            archiveStage,
-            "--oy",
-            `${(state.rowLocal[nextActive] ?? 0).toFixed(1)}px`,
-          );
-        }
-      }
-    }
-
-    // 3. Contextual trailing action pill cursor (desktop fine pointer only)
+    // 2. Contextual trailing action pill cursor (desktop fine pointer only)
     if (cursorEl && fine && state.seen && !still) {
       state.cx = approach(state.cx, state.mx, dt, 52);
       state.cy = approach(state.cy, state.my, dt, 52);
@@ -220,31 +161,9 @@ export function initOrbitalMotion() {
   function measure() {
     state.H = window.innerHeight || 800;
     state.readOff = readEls.map((el) => offsetInMain(el));
-    state.rowMid = archiveRows.map(
-      (r) => offsetInMain(r) + r.offsetHeight * 0.5,
-    );
-    state.rowLocal = archiveRows.map((r) => r.offsetTop + r.offsetHeight * 0.5);
-    state.activeRow = -1;
     state.cache = new WeakMap();
     schedule();
   }
-
-  archiveRows.forEach((row, idx) => {
-    row.addEventListener("pointerenter", (ev) => {
-      if (ev.pointerType !== "mouse" || !fine) return;
-      state.hoverRow = idx;
-      schedule();
-    });
-    row.addEventListener("focusin", () => {
-      state.hoverRow = idx;
-      schedule();
-    });
-  });
-
-  archiveList?.addEventListener("pointerleave", () => {
-    state.hoverRow = -1;
-    schedule();
-  });
 
   if (cursorEl && cursorText) {
     document.addEventListener(

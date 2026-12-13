@@ -1,96 +1,39 @@
 ---
 import { base } from "../i18n";
 ---
-
 <div id="orbital-loader" class="orbital-loader" aria-hidden="true">
-  <div class="loader-core">
-    <div class="loader-brand-row">
-      <img
-        class="loader-mark"
-        src={base + "orbit.svg"}
-        width="26"
-        height="26"
-        alt=""
-        decoding="sync"
-      />
-      <span class="loader-wordmark">Forcex<span>Dev</span></span>
-    </div>
-
-    <div class="loader-meter">
-      <div class="loader-bar" role="presentation">
-        <span class="loader-fill" data-loader-fill></span>
-      </div>
-      <span class="loader-pct" data-loader-pct>00%</span>
-    </div>
+  <canvas></canvas>
+  <div class="loader-signature">
+    <img src={base + "orbit.svg"} width="84" height="64" alt="" decoding="sync" />
+    <div>Forcex<span>Dev</span></div>
   </div>
 </div>
 
 <script is:inline>
   (() => {
-    const el = document.getElementById("orbital-loader");
-    const docEl = document.documentElement;
-    if (!el || docEl.dataset.boot === "skip") {
-      if (el) el.remove();
-      docEl.dataset.boot = "ready";
+    const root = document.documentElement;
+    const loader = document.getElementById("orbital-loader");
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const directSection = location.hash && location.hash !== "#home" && navigation?.type !== "reload";
+    if (root.dataset.boot === "skip" || directSection) {
+      loader.remove();
+      root.dataset.boot = "ready";
       return;
     }
-
-    const fillEl = el.querySelector("[data-loader-fill]");
-    const pctEl = el.querySelector("[data-loader-pct]");
-    const startTime = performance.now();
-    let targetPct = 88;
-    let displayPct = 0;
-    let rafId = 0;
-
-    const tick = (now) => {
-      const elapsed = now - startTime;
-      const ceiling = targetPct === 100 ? 100 : Math.min(88, Math.round((elapsed / 520) * 88));
-      displayPct += (Math.max(ceiling, targetPct === 100 ? 100 : 0) - displayPct) * (targetPct === 100 ? 0.35 : 0.18);
-      const shown = Math.min(100, Math.round(displayPct));
-      if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.04, shown / 100)})`;
-      if (pctEl) pctEl.textContent = `${String(shown).padStart(2, "0")}%`;
-      if (shown < targetPct) {
-        rafId = requestAnimationFrame(tick);
+    root.dataset.boot = "loading";
+    // Do not block the page if the module cannot be downloaded or executed.
+    setTimeout(() => {
+      if (loader.isConnected) {
+        root.dataset.boot = "ready";
+        loader.remove();
       }
-    };
-    rafId = requestAnimationFrame(tick);
-
-    let earthResolved = false;
-    const minWait = new Promise((r) => setTimeout(r, 340));
-    const maxCap = new Promise((r) => setTimeout(r, 820));
-    const earthReady = new Promise((resolve) => {
-      const done = () => {
-        if (earthResolved) return;
-        earthResolved = true;
-        resolve();
-      };
-      window.addEventListener("orbital:earth-ready", done, { once: true });
-      if (document.readyState === "complete") {
-        setTimeout(done, 120);
-      } else {
-        window.addEventListener("load", () => setTimeout(done, 80), { once: true });
-      }
-    });
-
-    const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-
-    Promise.all([minWait, Promise.race([Promise.all([fontsReady, earthReady]), maxCap])]).then(() => {
-      targetPct = 100;
-      cancelAnimationFrame(rafId);
-      if (fillEl) fillEl.style.transform = "scaleX(1)";
-      if (pctEl) pctEl.textContent = "100%";
-
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          el.classList.add("leaving");
-          docEl.dataset.boot = "ready";
-          const cleanup = () => el.remove();
-          el.addEventListener("transitionend", cleanup, { once: true });
-          setTimeout(cleanup, 480);
-        }, 70);
-      });
-    });
+    }, 7000);
   })();
+</script>
+<script>
+  import { startIntro } from "../scripts/intro";
+  const loader = document.getElementById("orbital-loader");
+  if (loader) startIntro(loader);
 </script>
 
 <style>
@@ -100,80 +43,42 @@ import { base } from "../i18n";
     z-index: 9999;
     display: grid;
     place-items: center;
-    background: #030713;
-    opacity: 1;
-    transition:
-      opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  :global(html[data-boot="skip"]) .orbital-loader {
-    display: none;
-  }
-
-  .orbital-loader.leaving {
-    opacity: 0;
-    transform: translateY(-8px);
-    pointer-events: none;
-  }
-
-  .loader-core {
-    display: grid;
-    justify-items: center;
-    gap: 20px;
-  }
-
-  .loader-brand-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 11px;
-  }
-
-  .loader-mark {
-    width: 26px;
-    height: 26px;
-    display: block;
-  }
-
-  .loader-wordmark {
-    font: 600 18px/1 var(--sans);
-    letter-spacing: -0.025em;
-    color: #f3f8ff;
-  }
-
-  .loader-wordmark span {
-    color: var(--ice);
-  }
-
-  .loader-meter {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .loader-bar {
-    position: relative;
-    width: 168px;
-    height: 1px;
-    background: rgba(125, 211, 252, 0.16);
     overflow: hidden;
+    background: #020610;
+    touch-action: none;
+    user-select: none;
+    isolation: isolate;
   }
-
-  .loader-fill {
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform: scaleX(0.06);
-    transform-origin: left center;
-    background: linear-gradient(90deg, rgba(125, 211, 252, 0.65), #ffffff);
+  .orbital-loader:not(.running)::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #e7f8ff;
+    box-shadow: 0 0 12px 3px #66cfff, 0 0 44px 12px #1679ef88;
   }
-
-  .loader-pct {
-    min-width: 34px;
-    text-align: right;
-    font: 500 11.5px/1 var(--mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-    color: #93b8de;
+  .orbital-loader.running { background: transparent; }
+  :global(html[data-boot="loading"]) { overflow-y: hidden; }
+  :global(html[data-boot="ready"]) .orbital-loader { pointer-events:none; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .loader-signature {
+    position: absolute;
+    text-align: center;
+    opacity: 0;
+    will-change: transform, opacity;
+    font: 620 clamp(19px, 3.4vmin, 28px)/1.1 var(--sans);
+    letter-spacing: -.045em;
+    color: #f3faff;
+  }
+  .loader-signature img {
+    display:block;
+    margin:0 auto .44em;
+    width: 3.5em;
+    height:auto;
+    filter:drop-shadow(0 0 18px #419fff55);
+  }
+  .loader-signature span {color:#8dceff}
+  @media (prefers-reduced-motion: reduce) {
+    .orbital-loader {display:none}
   }
 </style>
