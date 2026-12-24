@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:00.160 --> 00:00:02.750 line:0
+¿Para qué necesita un lector de códigos QR
+
+00:00:02.750 --> 00:00:04.240 line:0
+saber dónde está tu hijo?
+
+00:00:04.480 --> 00:00:06.580 line:0
+En Google Play, esta misma aplicación
+
+00:00:06.580 --> 00:00:08.560 line:0
+decía que no compartía datos con terceros.
+
+00:00:09.150 --> 00:00:10.750 line:0
+Sin embargo, desde Chile,
+
+00:00:10.750 --> 00:00:13.850 line:0
+la aplicación envió el identificador
+publicitario del teléfono
+
+00:00:13.850 --> 00:00:16.830 line:0
+a nueve empresas, entre ellas,
+redes de publicidad.
+
+00:00:17.420 --> 00:00:20.100 line:0
+Una de esas empresas también recibió
+su ubicación precisa.
+
+00:00:20.800 --> 00:00:23.350 line:0
+Además, enviaba el modelo
+y la versión de Android.
+
+00:00:23.550 --> 00:00:25.550 line:0
+Juntos, pueden formar una huella digital
+
+00:00:25.550 --> 00:00:26.970 line:0
+que permite reconocer tu teléfono.
+
+00:00:27.600 --> 00:00:30.070 line:0
+¿Y qué pasa con las aplicaciones
+de control parental?
+
+00:00:30.650 --> 00:00:32.850 line:0
+En Qustodio, ver la ubicación de tu hijo
+
+00:00:32.850 --> 00:00:34.630 line:0
+requería un plan de pago, Premium.
+
+00:00:35.100 --> 00:00:37.860 line:0
+Al pasar al plan gratuito,
+ya no podías ver su ubicación.
+
+00:00:38.250 --> 00:00:40.910 line:0
+Tampoco podías desactivar el seguimiento
+desde el panel.
+
+00:00:41.700 --> 00:00:44.050 line:0
+Y aun así, en el plan gratuito,
+
+00:00:44.050 --> 00:00:46.820 line:0
+la aplicación seguía enviando su ubicación
+cada cinco minutos.
+
+00:00:47.200 --> 00:00:48.560 line:0
+Incluso con la pantalla apagada.
+
+00:00:49.200 --> 00:00:51.580 line:0
+La política de privacidad no explicaba por qué.
+
+00:00:52.450 --> 00:00:54.130 line:0
+¿Y cómo proteges a tu familia?
+
+00:00:54.400 --> 00:00:56.460 line:0
+Tú decides qué datos salen de casa.
+
+00:00:57.200 --> 00:00:59.100 line:0
+Volvamos al lector de códigos QR.
+
+00:00:59.400 --> 00:01:01.950 line:0
+Antes del bloqueo, cinco escaneos
+generaron diecinueve conexiones
+
+00:01:01.950 --> 00:01:04.200 line:0
+al servidor que recibía la ubicación.
+
+00:01:04.650 --> 00:01:07.080 line:10%
+Desde el router, puedes bloquear esa conexión.
+
+00:01:09.750 --> 00:01:12.900 line:0
+Tras bloquearla, el lector volvió a leer
+los cinco códigos,
+
+00:01:12.900 --> 00:01:14.890 line:0
+sin conectarse a ese servidor.
+
+00:01:15.550 --> 00:01:16.550 line:0
+DLPguard.
+
+00:01:16.950 --> 00:01:19.550 line:0
+La privacidad de tu familia empieza en casa.
+
+00:01:19.650 --> 00:01:21.900 line:0
+[Música de cierre]

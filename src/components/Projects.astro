@@ -18,6 +18,10 @@ type ProjectEntry = (typeof projects)[number] & {
   portfolioUrl?: string;
 };
 const projectList = projects as ProjectEntry[];
+const trailerDuration = (p: ProjectEntry) =>
+  !es && "trailerDurationEn" in p && p.trailerDurationEn
+    ? p.trailerDurationEn
+    : p.trailerDuration;
 
 const cover = (p: ProjectEntry) =>
   base + (p.id === 1 ? "media/chess-match.webp" : p.image);
@@ -25,7 +29,8 @@ const cover = (p: ProjectEntry) =>
 const featuredProjects = projectList.filter((p) => Boolean(p.featured));
 const lab = projectList.filter(p => !p.featured);
 const featuredClass = (index: number) =>
-  index === 2 ? "bento-card bento-wide" : "bento-card bento-flagship";
+  index === 0 || index === featuredProjects.length - 1
+    ? "bento-card bento-wide" : "bento-card bento-flagship";
 ---
 
 <section
@@ -62,7 +67,13 @@ const featuredClass = (index: number) =>
           data-reveal
           style={`--rd:${index * 90}ms`}
         >
-          <a
+          {p.poster && p.trailer ? (
+            <button class="bento-media project-poster" type="button" data-trailer
+              aria-haspopup="dialog" aria-label={`${es ? "Ver tráiler" : "Watch trailer"} · ${t(p.titleKey)}`}>
+              <img src={base + p.poster} width="1600" height="900" loading="lazy" alt="" />
+              <span><Icon name="lucide:play" /> {es ? "Ver tráiler" : "Watch trailer"} · {trailerDuration(p)}</span>
+            </button>
+          ) : <a
             class:list={["bento-media", { "product-shot": [8,9,12].includes(p.id) }]}
             href={primaryHref}
             target={isExternalPrimary ? "_blank" : undefined}
@@ -76,15 +87,30 @@ const featuredClass = (index: number) =>
               alt=""
               width="800"
               height="450"
-              loading={index < 2 ? "eager" : "lazy"}
+              loading="lazy"
               decoding="async"
             />
-          </a>
+          </a>}
           <div class="bento-body">
-            <p class="bento-stack">{p.tags.slice(0, 4).join(" · ")}</p>
+            {!p.trailer && <p class="bento-stack">{p.tags.slice(0, 4).join(" · ")}</p>}
             <h3>{t(p.titleKey)}</h3>
             <p class="bento-desc">{t(p.descKey)}</p>
             <div class="bento-actions">
+              {p.trailer && (
+                <template>
+                  <video controls playsinline preload="none" poster={base + p.poster}
+                    src={base + p.trailer + (es ? ".mp4" : ".en.mp4")} lang={lang} aria-label={t(p.titleKey)}>
+                    {!p.trailerDurationEn || p.trailerDurationEn === p.trailerDuration ? (
+                      <>
+                        <track kind={es ? "captions" : "subtitles"} src={base + p.trailer + ".es.vtt"} srclang="es" label="Español" />
+                        <track kind={es ? "subtitles" : "captions"} src={base + p.trailer + ".en.vtt"} srclang="en" label="English" />
+                      </>
+                    ) : (
+                      <track kind="captions" src={base + p.trailer + (es ? ".es.vtt" : ".en.vtt")} srclang={lang} label={es ? "Español" : "English"} />
+                    )}
+                  </video>
+                </template>
+              )}
               {hasCase ? (
                 <a
                   class="bento-primary"
@@ -132,10 +158,19 @@ const featuredClass = (index: number) =>
                   GitHub
                 </a>
               )}
-              <button class="preview-btn" type="button" data-preview aria-haspopup="dialog"
-                aria-label={`${es ? "Ampliar captura" : "Enlarge image"} · ${t(p.titleKey)}`}>
+              <button class={p.poster ? "bento-primary" : "preview-btn"} type="button" data-preview={cover(p)} aria-haspopup="dialog"
+                aria-label={p.poster ? undefined : `${es ? "Ampliar captura" : "Enlarge image"} · ${t(p.titleKey)}`}>
                 <Icon name="lucide:expand" />
+                {p.poster && (es ? "Ver panel" : "View dashboard")}
               </button>
+              {p.trailer && (
+                <a class="bento-link open-source" href="https://github.com/ForcexDev"
+                   target="_blank" rel="noopener noreferrer"
+                   aria-label={es ? "Próximamente open source · Perfil de ForcexDev en GitHub" : "Coming soon · ForcexDev’s GitHub profile"}>
+                  <Icon name="simple-icons:github" />
+                  {es ? "Próximamente open source" : "Open source soon"}
+                </a>
+              )}
             </div>
           </div>
         </article>
@@ -144,16 +179,16 @@ const featuredClass = (index: number) =>
   </div>
 
   <ProjectPreview es={es} />
-  <div class="repo-archive" data-reveal style="--rd:120ms">
-    <div class="repo-head">
+  <details class="repo-archive" data-reveal style="--rd:120ms">
+    <summary class="repo-head">
       <h3>{es ? "Laboratorio y repositorios" : "Lab & repositories"}</h3>
       <span class="repo-count">
         {String(lab.length).padStart(2, "0")}
+        <Icon name="lucide:chevron-down" />
       </span>
-    </div>
-
+    </summary>
     <Lab lang={lang} />
-  </div>
+  </details>
 </section>
 
 <style>
@@ -228,6 +263,19 @@ const featuredClass = (index: number) =>
     height: 100%;
     object-fit: contain;
   }
+  .project-poster { width: 100%; background: #0d1117; }
+  .project-poster img { position: absolute; inset: 0; height: 91%; }
+  .project-poster span {
+    position: absolute;
+    bottom: 7%;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(12px, 1.1vw, 15px);
+    color: #52d1e9;
+  }
+  .project-poster:hover span, .project-poster:focus-visible span { color: white; }
+  .bento-link.open-source { font-size: 13px; }
 
   .product-shot {
     padding: clamp(12px, 1.65vw, 26px);
@@ -283,6 +331,7 @@ const featuredClass = (index: number) =>
 
   .bento-desc {
     margin-top: 10px;
+    margin-bottom: 18px;
     font-size: 14.5px;
     line-height: 1.64;
     color: #b7cae0;
@@ -349,33 +398,56 @@ const featuredClass = (index: number) =>
     height: 15px;
   }
 
-  /* ---- Illuminated Full-Bleed Repository Archive (Argent-inspired, Orbital Blue) ---- */
   .repo-archive {
-    margin-top: clamp(54px, 6vw, 84px);
+    margin-top: clamp(26px, 3vw, 42px);
+    border-block: 1px solid var(--line);
   }
 
   .repo-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 18px;
+    padding-block: 22px;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .repo-head::-webkit-details-marker { display: none; }
+  .repo-head:is(:hover, :focus-visible) h3 { color: var(--ice); }
+  .repo-archive[open] .repo-count svg { transform: rotate(180deg); }
+  .repo-archive :global(.lab-grid) { padding-bottom: 24px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .repo-count svg { transition: transform .3s ease; }
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      .repo-archive::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        transition: block-size .36s ease, content-visibility .36s allow-discrete;
+      }
+      .repo-archive[open]::details-content { block-size: auto; }
+    }
   }
 
   .repo-head h3 {
     line-height: 1.15;
-    font-size: clamp(25px, 3vw, 38px);
+    font-size: clamp(20px, 2.2vw, 30px);
     font-weight: 600;
     letter-spacing: -0.022em;
     color: #e8f3ff;
   }
 
   .repo-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
     font: 500 13px var(--mono);
-    font-variant-numeric: tabular-nums;
     color: var(--ice);
     letter-spacing: 0.08em;
   }
+  .repo-count svg { width: 22px; height: 22px; }
 
   @media (max-width: 1024px) {
     .bento-grid {

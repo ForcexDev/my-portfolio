@@ -1,20 +1,24 @@
 [
   {
-    "id": 8,
+    "id": 13,
     "featured": true,
-    "titleKey": "pharmalogicTitle",
-    "descKey": "pharmalogicDesc",
-    "detailedDescKey": "pharmalogicDesc",
-    "image": "media/pharmalogic.webp",
+    "completed": true,
+    "titleKey": "dlpguardTitle",
+    "descKey": "dlpguardDesc",
+    "detailedDescKey": "dlpguardDesc",
+    "image": "media/dlpguard-panel.webp",
+    "trailer": "media/dlpguard",
+    "trailerDuration": "1:22",
+    "trailerDurationEn": "1:12",
+    "poster": "media/dlpguard.webp",
     "tags": [
-      "Java 17",
-      "Spring Boot",
-      "PostgreSQL",
-      "React",
-      "OpenAPI"
+      "OpenWrt",
+      "Python",
+      "Lua",
+      "React"
     ],
     "github": "",
-    "liveUrl": "https://pharmalogic.cl"
+    "liveUrl": "#"
   },
   {
     "id": 12,
@@ -31,6 +35,23 @@
     ],
     "github": "",
     "liveUrl": "https://udp-map.vercel.app/"
+  },
+  {
+    "id": 8,
+    "featured": true,
+    "titleKey": "pharmalogicTitle",
+    "descKey": "pharmalogicDesc",
+    "detailedDescKey": "pharmalogicDesc",
+    "image": "media/pharmalogic.webp",
+    "tags": [
+      "Java 17",
+      "Spring Boot",
+      "PostgreSQL",
+      "React",
+      "OpenAPI"
+    ],
+    "github": "",
+    "liveUrl": "https://pharmalogic.cl"
   },
   {
     "id": 9,

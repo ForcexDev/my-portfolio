@@ -32,7 +32,7 @@ try {
     await page.setViewportSize(viewport);
     await go();
     await page.waitForFunction(() => {
-      const logo = document.querySelector(".loader-signature");
+      const logo = document.querySelector("#orbital-loader.running .loader-signature");
       return logo && Number(logo.style.opacity) > 0.9;
     }, null, { timeout: 5000 });
     assert.ok(await loader.locator("img").evaluate((img) => img.naturalWidth > 0));

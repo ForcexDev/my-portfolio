@@ -1,0 +1,110 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:02.050 line:0
+Why would a QR code scanner
+
+00:00:02.050 --> 00:00:03.930 line:0
+need to know where your child is?
+
+00:00:04.060 --> 00:00:06.210 line:0
+On Google Play, that same app claimed
+
+00:00:06.210 --> 00:00:08.210 line:0
+it shared no data with third parties.
+
+00:00:08.490 --> 00:00:09.860 line:0
+Yet from Chile,
+
+00:00:09.860 --> 00:00:12.450 line:0
+this app sent the phone’s advertising ID
+
+00:00:12.450 --> 00:00:15.360 line:0
+to nine companies, including ad networks.
+
+00:00:15.620 --> 00:00:17.560 line:0
+One of those companies also received
+
+00:00:17.560 --> 00:00:19.170 line:0
+its precise location.
+
+00:00:19.270 --> 00:00:20.550 line:0
+What else did the app send?
+
+00:00:20.550 --> 00:00:22.860 line:0
+The phone’s model and Android version.
+
+00:00:22.860 --> 00:00:25.690 line:0
+Combined with other details, these can form
+a digital fingerprint
+
+00:00:25.690 --> 00:00:27.460 line:0
+that helps identify your phone.
+
+00:00:27.940 --> 00:00:30.060 line:0
+What about parental control apps?
+
+00:00:30.180 --> 00:00:32.230 line:0
+In Qustodio, seeing your child’s location
+
+00:00:32.230 --> 00:00:34.410 line:0
+required a paid Premium subscription.
+
+00:00:34.500 --> 00:00:36.190 line:0
+After switching to the free plan,
+
+00:00:36.190 --> 00:00:38.060 line:0
+you could no longer see your child’s location.
+
+00:00:38.060 --> 00:00:40.530 line:0
+You couldn’t turn off tracking
+from the dashboard either.
+
+00:00:40.620 --> 00:00:42.040 line:0
+Yet even on the free plan,
+
+00:00:42.040 --> 00:00:44.570 line:0
+the app kept sending that location
+every five minutes,
+
+00:00:44.570 --> 00:00:45.890 line:0
+even with the screen off.
+
+00:00:46.020 --> 00:00:48.090 line:0
+The privacy policy didn’t explain why.
+
+00:00:48.400 --> 00:00:50.320 line:0
+So how can you protect your family?
+
+00:00:50.450 --> 00:00:52.160 line:0
+Let’s go back to the QR scanner.
+
+00:00:52.380 --> 00:00:54.360 line:0
+Before blocking, five scans
+
+00:00:54.360 --> 00:00:55.750 line:0
+led to nineteen connections
+
+00:00:55.750 --> 00:00:57.700 line:0
+to the server that received
+the phone’s location.
+
+00:00:57.880 --> 00:01:00.320 line:10%
+You can block that connection at your router.
+
+00:01:00.460 --> 00:01:01.800 line:0
+With that connection blocked,
+
+00:01:01.800 --> 00:01:03.470 line:0
+the app read all five codes again,
+
+00:01:03.470 --> 00:01:05.170 line:0
+without contacting that server.
+
+00:01:05.480 --> 00:01:06.810 line:0
+DLPguard.
+
+00:01:07.330 --> 00:01:09.320 line:0
+Your family’s privacy starts at home.
+
+00:01:09.750 --> 00:01:11.940 line:0
+[Closing music]

@@ -35,20 +35,18 @@ export async function startIntro(loader: HTMLElement) {
   window.addEventListener("pagehide", finish, { signal });
   motion.addEventListener("change", finish, { signal });
 
-  // Keep the CSS spark visible through initial layout and GPU startup. A warm
-  // tab usually needs only three frame intervals. Never wait for network I/O.
+  // Measure initial layout before choosing the canvas backend. On cold GPU
+  // starts Chrome can spend several frames compiling new 2D drawing paths.
   const first = await new Promise<number>(requestAnimationFrame);
-  let last = first, steady = 0, stalls = 0;
-  while (steady < 3 && last - first < 800 && loader.isConnected) {
+  let last = first;
+  let preferSoftware = false;
+  for (let i = 0; i < 3 && loader.isConnected; i++) {
     const now = await new Promise<number>(requestAnimationFrame);
-    if (now - last > 60) stalls++;
-    steady = now - last < 42 ? steady + 1 : 0;
+    if (now - last > 60) preferSoftware = true;
     last = now;
   }
-  if (!loader.isConnected) return finish();
-  // On repeated startup stalls, prefer a small software-backed surface to
-  // competing for GPU resources. Keep hardware acceleration on the fast path.
-  let light = stalls >= 3;
+  if (!loader.isConnected) return;
+  let light = false;
   const qualityKey = "orbital-intro-light";
   function useLightMode() {
     light = true;
@@ -56,13 +54,18 @@ export async function startIntro(loader: HTMLElement) {
       sessionStorage.setItem(qualityKey, "1");
     } catch { /* Keep adapting even when storage is disabled. */ }
   }
-  if (light) useLightMode();
-  else {
-    try {
-      light = sessionStorage.getItem(qualityKey) === "1";
-    } catch { /* Use the startup measurement. */ }
-  }
-  const ctx = canvas.getContext("2d", light ? { willReadFrequently: true } : {});
+  try {
+    light = sessionStorage.getItem(qualityKey) === "1";
+    // A fast reload can still be the GPU's first run of the ring shaders
+    // when the first visit took the software path. Keep the backend per tab.
+    const backendKey = "orbital-intro-software";
+    if (preferSoftware) sessionStorage.setItem(backendKey, "1");
+    else preferSoftware = sessionStorage.getItem(backendKey) === "1";
+  } catch { /* Use the startup measurement. */ }
+  const ctx = canvas.getContext(
+    "2d",
+    preferSoftware || light ? { willReadFrequently: true } : {},
+  );
   if (!ctx) return finish();
 
   let width = 0,
@@ -76,7 +79,7 @@ export async function startIntro(loader: HTMLElement) {
     const longest = Math.max(width, height, 1);
     ratio = light
       ? Math.min((devicePixelRatio || 1) * 0.8, 1.25, 1280 / longest)
-      : Math.min(devicePixelRatio || 1, 2, 1920 / longest);
+      : Math.min(devicePixelRatio || 1, 2, (preferSoftware ? 1440 : 1920) / longest);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     size = Math.min(185, width * 0.31, height * 0.24);
@@ -271,6 +274,24 @@ export async function startIntro(loader: HTMLElement) {
       ctx.fillRect(-aperture, -aperture, 2 * aperture, 2 * aperture);
     }
   };
+  // Exercise the ring, flares and logo before starting the visible timeline.
+  // An empty canvas misses the GPU's first use of these paths on a cold load.
+  let steady = 0;
+  try {
+    for (const time of [480, 1340]) {
+      if (!loader.isConnected) return;
+      render(time);
+      last = await new Promise<number>(requestAnimationFrame);
+    }
+    while (steady < 5 && last - first < 1450 && loader.isConnected) {
+      const now = await new Promise<number>(requestAnimationFrame);
+      steady = now > last && now - last < 32 ? steady + 1 : 0;
+      last = now;
+    }
+    if (!loader.isConnected) return;
+  } catch {
+    return finish();
+  }
   // Ignore isolated stalls. On sustained slow frames, lower only the canvas
   // resolution and strand count once, keeping the DOM logo at native resolution.
   let slowFrames = 0;
@@ -280,7 +301,7 @@ export async function startIntro(loader: HTMLElement) {
   let warmed = false;
   const tick = (now: number) => {
     const dt = now - (previous ?? now);
-    elapsed += Math.min(60, dt);
+    elapsed += Math.min(elapsed < 1280 ? 33 : 60, dt);
     previous = now;
     if (!loader.isConnected || elapsed >= 3240) return finish();
     try {
@@ -298,7 +319,7 @@ export async function startIntro(loader: HTMLElement) {
       if (elapsed === 0) {
         loader.classList.add("running");
         loader.dataset.stage = "running";
-      } else if (!warmed && smoothStreak >= 6 && elapsed >= 700 && elapsed < 2150) {
+      } else if (!warmed && smoothStreak >= 6 && elapsed >= 1280 && elapsed < 2150) {
         warmed = true;
         loader.dataset.stage = "warm";
       }

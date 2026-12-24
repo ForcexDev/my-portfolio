@@ -59,6 +59,12 @@ function syncAttrs(cur: Element, next: Element) {
 function morphElement(cur: Element, next: Element) {
   if (isPreserved(cur)) return;
 
+  // Template contents live in a separate fragment. Keep the localized video inert until play.
+  if (cur instanceof HTMLTemplateElement && next instanceof HTMLTemplateElement) {
+    cur.content.replaceChildren(next.content.cloneNode(true));
+    return;
+  }
+
   // Scroll-lit manifesto: swap letter spans + total character count while preserving live --q
   if (cur.hasAttribute("data-reading") && next.hasAttribute("data-reading")) {
     const nextAria = next.getAttribute("aria-label");

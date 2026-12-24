@@ -51,12 +51,19 @@ import { base } from "../i18n";
   }
   .orbital-loader:not(.running)::before {
     content: "";
+    z-index: 1;
+    animation: spark .85s ease-in-out infinite alternate;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: #e7f8ff;
     box-shadow: 0 0 12px 3px #66cfff, 0 0 44px 12px #1679ef88;
   }
+  @keyframes spark {
+    from { transform: scale(.75); opacity: .68; }
+    to { transform: scale(1.3); opacity: 1; }
+  }
+  .orbital-loader:not(.running) > * { opacity: .001 !important; }
   .orbital-loader.running { background: transparent; }
   :global(html[data-boot="loading"]) { overflow-y: hidden; }
   :global(html[data-boot="ready"]) .orbital-loader { pointer-events:none; }
