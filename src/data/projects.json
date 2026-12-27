@@ -70,43 +70,6 @@
     "liveUrl": "https://compendium-notes.vercel.app/"
   },
   {
-    "id": 1,
-    "featured": true,
-    "titleKey": "project1Title",
-    "descKey": "project1Desc",
-    "image": "media/GCA-logo.webp",
-    "tags": [
-      "Node.js",
-      "Socket.IO",
-      "MongoDB",
-      "Express",
-      "Cloudflare",
-      "Real-time"
-    ],
-    "github": "https://github.com/ForcexDev/GrandChessAuto_DesarrolloWeb",
-    "liveUrl": "https://grandchessauto.forcex.dev/",
-    "detailedDescKey": "project1DetailedDesc",
-    "portfolioUrl": "pages/grand-chess-auto-showcase.html"
-  },
-  {
-    "id": 7,
-    "featured": true,
-    "titleKey": "projectIaTitle",
-    "descKey": "projectIaDesc",
-    "image": "media/IAimagebetter.webp",
-    "tags": [
-      "React",
-      "FastAPI",
-      "PyTorch",
-      "Docker",
-      "Redis"
-    ],
-    "github": "https://github.com/ForcexDev/IAimageBetter",
-    "liveUrl": "https://iaimagebetter.forcex.dev/",
-    "detailedDescKey": "projectIaDetailedDesc",
-    "portfolioUrl": "pages/ia-project-showcase.html"
-  },
-  {
     "id": 10,
     "featured": false,
     "titleKey": "memsimTitle",

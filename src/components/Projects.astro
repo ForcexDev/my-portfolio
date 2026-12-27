@@ -23,8 +23,7 @@ const trailerDuration = (p: ProjectEntry) =>
     ? p.trailerDurationEn
     : p.trailerDuration;
 
-const cover = (p: ProjectEntry) =>
-  base + (p.id === 1 ? "media/chess-match.webp" : p.image);
+const cover = (p: ProjectEntry) => base + p.image;
 
 const featuredProjects = projectList.filter((p) => Boolean(p.featured));
 const lab = projectList.filter(p => !p.featured);
