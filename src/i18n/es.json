@@ -122,7 +122,7 @@
   "viewMore": "Ver Más",
   "viewLess": "Ver Menos",
   "dlpguardTitle": "DLPguard",
-  "dlpguardDesc": "Firewall de prevención de fugas de datos (DLP) a nivel de router OpenWrt para hogares y cualquier entorno de red. Contrasta el tráfico de apps con sus políticas de privacidad y Data Safety de Google Play, bloqueando telemetría en cualquier dispositivo sin instalar agentes ni afectar su funcionamiento.",
+  "dlpguardDesc": "Firewall de prevención de fugas de datos (DLP) en router OpenWrt para hogares y cualquier entorno de red. Contrasta el tráfico de aplicaciones con sus políticas de privacidad y Data Safety de Google Play, bloqueando telemetría en cualquier dispositivo de la red sin instalar software en ellos ni afectar su funcionamiento.",
   "pharmalogicTitle": "PharmaLogic",
   "pharmalogicDesc": "Plataforma de trazabilidad e inventario para droguerías, municipalidades y CESFAM. Full Stack y DevOps en equipo de cinco, con 20 permisos sobre 5 roles y auditoría de accesos.",
   "udpMapTitle": "UDP Map",

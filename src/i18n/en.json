@@ -122,7 +122,7 @@
   "viewMore": "View More",
   "viewLess": "View Less",
   "dlpguardTitle": "DLPguard",
-  "dlpguardDesc": "Network-level Data Loss Prevention (DLP) firewall deployed on OpenWrt routers for homes and local networks. Audits app traffic against privacy policies and Google Play Data Safety declarations, blocking telemetry on any connected device with no endpoint software and zero app breakage.",
+  "dlpguardDesc": "Data Loss Prevention (DLP) firewall on OpenWrt routers for homes and local networks. Compares app traffic against privacy policies and Google Play Data Safety declarations, blocking telemetry across any device on the network without installing software on them or breaking apps.",
   "pharmalogicTitle": "PharmaLogic",
   "pharmalogicDesc": "Medication traceability and inventory platform for distributors, municipalities, and CESFAM health centers. Full-stack and DevOps in a team of five, with 20 permissions across five roles and access auditing.",
   "udpMapTitle": "UDP Map",
