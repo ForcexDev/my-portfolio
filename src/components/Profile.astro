@@ -57,16 +57,38 @@ const manifestoTokens = manifestoWords.map((word) => ({
 
 const initialSkillDigits = String(skillTabs[0].count).padStart(2, "0").split("");
 
-const profileSpecs = [
+const disciplineBadges = [
   {
-    label: es ? "Universidad" : "University",
-    value: t("heroUniv"),
-    wide: true,
+    name: "Red Team",
+    code: es ? "Pentesting · CTFs" : "Pentesting · CTFs",
+    icon: "lucide:crosshair",
+    tone: "red",
   },
-  { label: "Stack", value: "Java, Python, TypeScript, C, SQL" },
-  { label: "OS", value: "Kali Linux / Arch" },
-  { label: es?"Idiomas":"Languages", value: es?"Español C2 · Inglés B2":"Spanish C2 · English B2" },
-  { label: es ? "Enfoque" : "Focus", value: "Offensive Security & CTFs" },
+  {
+    name: "Blue Team",
+    code: es ? "Tráfico · DLP" : "Traffic · DLP",
+    icon: "lucide:shield-check",
+    tone: "blue",
+  },
+  {
+    name: "NetSec",
+    code: "PKI · TLS · TCP/IP",
+    icon: "lucide:network",
+    tone: "cyan",
+  },
+];
+
+const spokenLanguages = [
+  {
+    name: es ? "Español" : "Spanish",
+    level: es ? "C2 · Nativo" : "C2 · Native",
+    flag: "flag-cl.svg",
+  },
+  {
+    name: es ? "Inglés" : "English",
+    level: es ? "B2 · Técnico" : "B2 · Fluent",
+    flag: "flag-gb.svg",
+  },
 ];
 ---
 
@@ -98,35 +120,89 @@ const profileSpecs = [
     <div class="bio">
       <p>{t("aboutP2")}</p>
       <p>{t("aboutP3")}</p>
-      <div class="about-actions">
-        <a
-          class="primary glass-action about-cv-btn"
-          href={base + "documents/Ezequiel-Morales-CV.pdf"}
-          download
-        >
-          {t("aboutCV")} <Icon name="lucide:download" />
-        </a>
-        <a
-          class="text-link hover-ul"
-          href={base + "documents/Ezequiel-Morales-CV.pdf"}
-          data-open-resume
-          rel="noopener noreferrer"
-        >
-          {t("aboutViewCV")} <Icon name="lucide:arrow-up-right" />
-        </a>
-      </div>
     </div>
 
     <dl class="about-specs">
-      {
-        profileSpecs.map((spec) => (
-          <div class={spec.wide ? "spec-wide" : undefined}>
-            <dt>{spec.label}</dt>
-            <dd>{spec.value}</dd>
-          </div>
-        ))
-      }
+      <div class="spec-wide spec-univ">
+        <dt>{es ? "Universidad" : "University"}</dt>
+        <dd>
+          <img
+            class="spec-udp-logo"
+            src={base + "media/udp.webp"}
+            alt={t("heroUniv")}
+            width="160"
+            height="39"
+            loading="lazy"
+            decoding="async"
+          />
+        </dd>
+      </div>
+      <div class="spec-wide">
+        <dt>{es ? "Especialidades" : "Disciplines"}</dt>
+        <dd class="iso-badges">
+          {
+            disciplineBadges.map((b) => (
+              <span class="iso-badge" data-tone={b.tone}>
+                <span class="iso-ico" aria-hidden="true">
+                  <Icon name={b.icon} />
+                </span>
+                <span class="iso-key">{b.name}</span>
+                <span class="iso-code">{b.code}</span>
+              </span>
+            ))
+          }
+        </dd>
+      </div>
+      <div class="spec-wide">
+        <dt>{es ? "Idiomas y ubicación" : "Languages & base"}</dt>
+        <dd class="iso-badges">
+          {
+            spokenLanguages.map((item) => (
+              <span class="iso-badge">
+                <img
+                  class="iso-flag"
+                  src={base + "icons/" + item.flag}
+                  alt=""
+                  width="18"
+                  height="13"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="iso-key">{item.name}</span>
+                <span class="iso-code">{item.level}</span>
+              </span>
+            ))
+          }
+          <span class="iso-badge" data-tone="ice">
+            <span class="iso-ico" aria-hidden="true">
+              <Icon name="lucide:map-pin" />
+            </span>
+            <span class="iso-key">Santiago</span>
+            <span class="iso-code">CL · UTC-3</span>
+          </span>
+        </dd>
+      </div>
     </dl>
+
+    <div class="about-actions">
+      <a
+        class="about-btn about-btn-primary"
+        href={base + "documents/Ezequiel-Morales-CV.pdf"}
+        data-open-resume
+        rel="noopener noreferrer"
+      >
+        <Icon name="lucide:file-text" />
+        <span>{t("aboutViewCV")}</span>
+      </a>
+      <a
+        class="about-btn glass-action about-btn-secondary"
+        href={base + "documents/Ezequiel-Morales-CV.pdf"}
+        download
+      >
+        <Icon name="lucide:download" />
+        <span>{t("cvDownload")}</span>
+      </a>
+    </div>
   </div>
 
   <Experience lang={lang} />

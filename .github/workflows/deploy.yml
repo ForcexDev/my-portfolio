@@ -52,14 +52,14 @@ jobs:
             <head>
               <meta charset="utf-8" />
               <title>Redirecting to forcex.dev…</title>
-              <link rel="canonical" href="https://forcex.dev/en.html" />
-              <meta http-equiv="refresh" content="0; url=https://forcex.dev/en.html" />
+              <link rel="canonical" href="https://forcex.dev/en/" />
+              <meta http-equiv="refresh" content="0; url=https://forcex.dev/en/" />
               <script>
-                location.replace("https://forcex.dev/en.html" + location.search + location.hash);
+                location.replace("https://forcex.dev/en/" + location.search + location.hash);
               </script>
             </head>
             <body>
-              <p>This portfolio has moved to <a href="https://forcex.dev/en.html">forcex.dev</a>.</p>
+              <p>This portfolio has moved to <a href="https://forcex.dev/en/">forcex.dev/en</a>.</p>
             </body>
           </html>
           EOF

@@ -2,7 +2,7 @@
 
 Portafolio de ciberseguridad, ingeniería de redes y desarrollo de software.
 
-[Ver sitio](https://forcex.dev/) · [English](https://forcex.dev/en.html) · [CV en PDF](public/documents/Ezequiel-Morales-CV.pdf)
+[Ver sitio](https://forcex.dev/) · [English](https://forcex.dev/en/) · [CV en PDF](public/documents/Ezequiel-Morales-CV.pdf)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/portfolio-390.webp">

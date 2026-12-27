@@ -15,43 +15,66 @@ const es = Astro.props.lang === "es",
   data-file={file}
 >
   <header>
-    <div>
+    <div class="reader-meta">
       <strong id="resume-title">{es ? "Currículum" : "Résumé"}</strong>
       <span>Ezequiel Morales</span>
     </div>
-    <a href={file} download>
-      <Icon name="lucide:download" />
-      <span>PDF</span>
-    </a>
-    <form method="dialog">
-      <button aria-label={es ? "Cerrar visor" : "Close viewer"} autofocus>
-        <Icon name="lucide:x" />
-      </button>
-    </form>
+    <div class="reader-actions">
+      <a
+        href={file}
+        download
+        class="reader-download"
+        aria-label={es ? "Descargar CV en PDF" : "Download CV PDF"}
+      >
+        <Icon name="lucide:download" />
+        <span>{es ? "Descargar" : "Download"}</span>
+      </a>
+      <form method="dialog">
+        <button
+          class="reader-close"
+          aria-label={es ? "Cerrar visor" : "Close viewer"}
+          autofocus
+        >
+          <Icon name="lucide:x" />
+        </button>
+      </form>
+    </div>
   </header>
   <div class="reading-pane" tabindex="0">
     <div class="paper"></div>
   </div>
   <div class="reader-status" role="status"></div>
   <footer>
-    <button
-      data-prev-page
-      aria-label={es ? "Página anterior" : "Previous page"}
-    >
-      <Icon name="lucide:chevron-left" />
-    </button>
-    <output data-page></output>
-    <button data-next-page aria-label={es ? "Página siguiente" : "Next page"}>
-      <Icon name="lucide:chevron-right" />
-    </button>
-    <span class="reader-divider"></span>
-    <button data-zoom-out aria-label={es ? "Reducir zoom" : "Zoom out"}>
-      <Icon name="lucide:minus" />
-    </button>
-    <output data-zoom>100%</output>
-    <button data-zoom-in aria-label={es ? "Aumentar zoom" : "Zoom in"}>
-      <Icon name="lucide:plus" />
-    </button>
+    <div class="pager-group">
+      <button
+        data-prev-page
+        aria-label={es ? "Página anterior" : "Previous page"}
+      >
+        <Icon name="lucide:chevron-left" />
+      </button>
+      <output data-page></output>
+      <button data-next-page aria-label={es ? "Página siguiente" : "Next page"}>
+        <Icon name="lucide:chevron-right" />
+      </button>
+    </div>
+    <span class="reader-divider" aria-hidden="true"></span>
+    <div class="zoom-group">
+      <button data-zoom-out aria-label={es ? "Reducir zoom" : "Zoom out"}>
+        <Icon name="lucide:minus" />
+      </button>
+      <button
+        type="button"
+        class="zoom-reset"
+        data-zoom-reset
+        aria-label={es ? "Ajustar al ancho (100%)" : "Fit to width (100%)"}
+        title={es ? "Ajustar al ancho" : "Fit to width"}
+      >
+        <output data-zoom>100%</output>
+      </button>
+      <button data-zoom-in aria-label={es ? "Aumentar zoom" : "Zoom in"}>
+        <Icon name="lucide:plus" />
+      </button>
+    </div>
   </footer>
 </dialog>
 <script src="../scripts/resume-viewer.ts"></script>
@@ -61,101 +84,226 @@ const es = Astro.props.lang === "es",
     height: min(920px, 94dvh);
     max-height: 94dvh;
     margin: auto;
-    border: 1px solid #637d9777;
-    border-radius: 14px;
+    border: 1px solid rgba(114, 188, 255, 0.24);
+    border-radius: 16px;
     padding: 0;
     color: #eefdff;
-    background: #0b1728;
+    background: #060e1d;
     overflow: hidden;
+    box-shadow: 0 28px 72px -18px rgba(1, 5, 16, 0.92);
   }
   .resume-reader[open] {
     display: flex;
     flex-direction: column;
   }
   .resume-reader::backdrop {
-    background: #020711d9;
-    backdrop-filter: blur(9px);
+    background: rgba(2, 7, 17, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
   .resume-reader header,
   .resume-reader footer {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 18px;
-    background: #101e30;
+    padding: 10px 16px;
+    background: #0b1628;
     flex: none;
   }
-  .resume-reader header div {
-    margin-right: auto;
-    display: grid;
+  .resume-reader header {
+    border-bottom: 1px solid rgba(148, 198, 255, 0.14);
+    justify-content: space-between;
   }
-  .resume-reader header div span {
+  .reader-meta {
+    display: grid;
+    min-width: 0;
+  }
+  .reader-meta strong {
+    font-size: 15px;
+    line-height: 1.2;
+    color: #f4f9ff;
+  }
+  .reader-meta span {
     font-size: 12px;
-    color: #a9c1d8;
+    color: #93b0cf;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reader-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
   }
   .resume-reader button,
   .resume-reader header a {
-    min-height: 40px;
-    min-width: 38px;
+    min-height: 36px;
+    min-width: 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    border-radius: 5px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 550;
+    color: #dceeff;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   }
-  .resume-reader button:hover,
-  .resume-reader a:hover {
-    background: #243851;
+  .reader-download {
+    padding: 0 14px;
+    background: #edf6ff;
+    color: #041022 !important;
+    border: 1px solid rgba(226, 242, 255, 0.8);
+  }
+  .reader-download:hover {
+    background: #ffffff !important;
+    color: #041022 !important;
+  }
+  .reader-close {
+    background: rgba(148, 205, 255, 0.08);
+    border: 1px solid rgba(148, 205, 255, 0.18);
+    color: #cde3fa;
+  }
+  .resume-reader button:hover {
+    background: rgba(148, 205, 255, 0.18);
+    color: #ffffff;
   }
   .resume-reader button:disabled {
     opacity: 0.35;
   }
   .resume-reader svg {
-    width: 18px;
+    width: 16px;
+    height: 16px;
   }
   .reading-pane {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 14px;
-    background: #060e1c;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 16px;
+    background: #040914;
   }
   .paper {
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
     width: max-content;
+    min-width: 100%;
     margin-inline: auto;
+  }
+  .paper :global(.pdf-page) {
+    position: relative;
+    flex: none;
   }
   .paper :global(canvas) {
     display: block;
     max-width: none;
-    background: white;
+    background: #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 12px 32px rgba(0, 4, 14, 0.65);
   }
   .paper :global(a) {
     position: absolute;
   }
   .resume-reader footer {
+    border-top: 1px solid rgba(148, 198, 255, 0.14);
     justify-content: center;
+    gap: 12px;
+  }
+  .pager-group,
+  .zoom-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .zoom-reset {
+    min-width: 54px;
+    padding: 0 8px;
   }
   .reader-divider {
-    height: 20px;
-    border-left: 1px solid #43576f;
+    height: 18px;
+    border-left: 1px solid rgba(148, 198, 255, 0.2);
   }
   .reader-status:not(:empty) {
-    padding: 6px 16px;
+    padding: 7px 16px;
+    font-size: 13px;
+    color: #b7d3ee;
+    background: #0b182c;
+    border-top: 1px solid rgba(148, 198, 255, 0.12);
   }
   .reader-status a {
     text-decoration: underline;
+    color: var(--ice);
   }
   .resume-reader output {
     font-variant-numeric: tabular-nums;
-    font-size: 14px;
+    font-size: 13px;
+    color: #e4f2ff;
+    white-space: nowrap;
   }
-  @media (max-width: 420px) {
-    .resume-reader header, .resume-reader footer {
-      gap: 4px;
-      padding: 8px;
+
+  /* Native-like edge-to-edge continuous reader on mobile phones */
+  @media (max-width: 640px) {
+    .resume-reader {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
     }
-    .resume-reader output { font-size: 13px; }
-    .resume-reader footer { flex-wrap: wrap; }
+    .resume-reader header {
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px 14px;
+    }
+    .reader-download {
+      padding: 0 12px;
+      font-size: 12.5px;
+    }
+    .reading-pane {
+      padding: 10px 6px;
+    }
+    .paper {
+      gap: 10px;
+    }
+    .paper :global(canvas) {
+      border-radius: 3px;
+    }
+    .resume-reader footer {
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .resume-reader footer button {
+      min-width: 34px;
+      min-height: 36px;
+    }
+    .zoom-reset {
+      min-width: 48px;
+      padding: 0 4px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .resume-reader footer {
+      gap: 4px;
+      padding-inline: 8px;
+    }
+    .resume-reader footer button {
+      min-width: 30px;
+    }
+    .zoom-reset {
+      min-width: 42px;
+    }
+    .pager-group,
+    .zoom-group {
+      gap: 2px;
+    }
+    .resume-reader output {
+      font-size: 12px;
+    }
   }
 </style>

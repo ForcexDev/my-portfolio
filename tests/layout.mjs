@@ -17,7 +17,7 @@ try {
   await page.waitForSelector("html[data-boot=ready]");
   await page.setViewportSize({ width: 320, height: 668 });
   await page.locator("[data-open-resume]").first().click();
-  await page.locator(".paper canvas").waitFor({ timeout: 10000 });
+  await page.locator(".paper canvas").first().waitFor({ timeout: 10000 });
   assert.ok(
     await page
       .locator(".resume-reader footer")

@@ -63,12 +63,17 @@ const t = translate(lang);
     <meta name="theme-color" content="#030817" />
     <title>{Astro.props.articleTitle || "Ezequiel Morales"} · ForcexDev</title>
     <link rel="icon" href={base + "orbit.svg"} type="image/svg+xml" />
+    <link
+      rel="canonical"
+      href={new URL(Astro.url.pathname.replace(/\/index\.html$/i, "/"), Astro.site)}
+    />
     <link rel="alternate" hreflang="es" href={new URL(base, Astro.site)} />
     <link
       rel="alternate"
       hreflang="en"
-      href={new URL(base + "en.html", Astro.site)}
+      href={new URL(base + "en/", Astro.site)}
     />
+    <link rel="alternate" hreflang="x-default" href={new URL(base, Astro.site)} />
   </head>
   <body>
     {!hideLoader && !isArticle && <OrbitalLoader />}

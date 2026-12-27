@@ -23,20 +23,21 @@ const es = lang === "es";
       </span>
     </p>
     <div class="hero-actions">
-      <a class="primary glass-action hero-pill" href="#projects">
-        <span>
-          {es ? "Ver proyectos" : "View projects"}
+      <div class="hero-dock">
+        <a class="hero-dock-primary" href="#projects">
+          <span>{es ? "Ver proyectos" : "View projects"}</span>
           <Icon name="lucide:arrow-down-right" />
-        </span>
-      </a>
-      <a
-        class="text-link hover-ul"
-        href={base + "documents/Ezequiel-Morales-CV.pdf"}
-        data-open-resume
-        rel="noopener noreferrer"
-      >
-        {es ? "Ver CV" : "View CV"} <Icon name="lucide:arrow-up-right" />
-      </a>
+        </a>
+        <a
+          class="hero-dock-secondary"
+          href={base + "documents/Ezequiel-Morales-CV.pdf"}
+          data-open-resume
+          rel="noopener noreferrer"
+        >
+          <Icon name="lucide:file-text" />
+          <span>{es ? "Ver CV" : "View CV"}</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

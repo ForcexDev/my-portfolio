@@ -11,10 +11,11 @@ const languages = [
     code: "en",
     label: "English",
     flag: "flag-gb.svg",
-    url: base + "en.html",
+    url: base + "en/",
   },
 ];
 const active = languages.find((item) => item.code === lang)!;
+const cleanCurrentPath = Astro.url.pathname.replace(/\/index\.html$/i, "/");
 ---
 
 <details class="language-picker">
@@ -34,7 +35,7 @@ const active = languages.find((item) => item.code === lang)!;
       <a
         lang={item.code}
         hreflang={item.code}
-        href={item.code === lang ? Astro.url.pathname : item.url}
+        href={item.code === lang ? cleanCurrentPath : item.url}
         aria-current={item.code === lang ? "true" : undefined}
       >
         <img src={base + "icons/" + item.flag} alt="" width="24" height="16" />
