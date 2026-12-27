@@ -122,7 +122,7 @@
   "viewMore": "View More",
   "viewLess": "View Less",
   "dlpguardTitle": "DLPguard",
-  "dlpguardDesc": "What data leaves your home when you use an app? DLPguard compares Android app traffic with what developers disclose in their privacy policies and on Google Play. You can block connections to third parties from your OpenWrt router without installing anything on your family’s phones.",
+  "dlpguardDesc": "Network-level Data Loss Prevention (DLP) firewall deployed on OpenWrt routers for homes and local networks. Audits app traffic against privacy policies and Google Play Data Safety declarations, blocking telemetry on any connected device with no endpoint software and zero app breakage.",
   "pharmalogicTitle": "PharmaLogic",
   "pharmalogicDesc": "Medication traceability and inventory platform for distributors, municipalities, and CESFAM health centers. Full-stack and DevOps in a team of five, with 20 permissions across five roles and access auditing.",
   "udpMapTitle": "UDP Map",
