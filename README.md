@@ -47,4 +47,4 @@ La prueba opcional `node tests/audio.mjs` recorre las carátulas con el audio si
 
 ## Publicación
 
-Cloudflare Pages construye y publica `dist/` en [forcex.dev](https://forcex.dev/) al actualizar `main`. GitHub Pages mantiene una redirección desde la URL anterior (`forcexdev.github.io/my-portfolio/`) hacia `forcex.dev`.
+Cloudflare Workers (Static Assets) construye y publica `dist/` en [forcex.dev](https://forcex.dev/) al actualizar `main`. GitHub Pages mantiene una redirección desde la URL anterior (`forcexdev.github.io/my-portfolio/`) hacia `forcex.dev`.
