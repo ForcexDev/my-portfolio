@@ -12,7 +12,7 @@ try {
     hasTouch: true,
   });
   await page.goto(
-    process.env.PORTFOLIO_URL || "http://localhost:4321/my-portfolio/",
+    process.env.PORTFOLIO_URL || "http://localhost:4321/",
   );
   await page.waitForSelector("html[data-boot=ready]");
   await page

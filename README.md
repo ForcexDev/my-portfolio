@@ -2,7 +2,7 @@
 
 Portafolio de ciberseguridad, ingeniería de redes y desarrollo de software.
 
-[Ver sitio](https://forcexdev.github.io/my-portfolio/) · [English](https://forcexdev.github.io/my-portfolio/en.html) · [CV en PDF](public/documents/Ezequiel-Morales-CV.pdf)
+[Ver sitio](https://forcex.dev/) · [English](https://forcex.dev/en.html) · [CV en PDF](public/documents/Ezequiel-Morales-CV.pdf)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/portfolio-390.webp">
@@ -11,9 +11,9 @@ Portafolio de ciberseguridad, ingeniería de redes y desarrollo de software.
 
 ## Para explorar
 
-- [Proyectos](https://forcexdev.github.io/my-portfolio/#projects) · PharmaLogic, UDP Map y Compendium Notes. El laboratorio incluye seis demostraciones interactivas sobre memoria, facturación de flotas, seguridad ciclista, algoritmos de ordenamiento, redes y hábitos digitales.
-- [Arcade](https://forcexdev.github.io/my-portfolio/#game-hub) · 16 carátulas, dos formas de recorrer la colección y una banda sonora por título.
-- [Contacto](https://forcexdev.github.io/my-portfolio/#contact) · Perfiles técnicos, formulario y globo interactivo.
+- [Proyectos](https://forcex.dev/#projects) · PharmaLogic, UDP Map y Compendium Notes. El laboratorio incluye seis demostraciones interactivas sobre memoria, facturación de flotas, seguridad ciclista, algoritmos de ordenamiento, redes y hábitos digitales.
+- [Arcade](https://forcex.dev/#game-hub) · 16 carátulas, dos formas de recorrer la colección y una banda sonora por título.
+- [Contacto](https://forcex.dev/#contact) · Perfiles técnicos, formulario y globo interactivo.
 
 ## Desarrollo local
 
@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Abre [localhost:4321/my-portfolio/](http://localhost:4321/my-portfolio/). Astro genera páginas estáticas en español e inglés. El cambio de idioma conserva la reproducción en curso.
+Abre [localhost:4321/](http://localhost:4321/). Astro genera páginas estáticas en español e inglés. El cambio de idioma conserva la reproducción en curso.
 
 ## Comprobaciones
 
@@ -47,4 +47,4 @@ La prueba opcional `node tests/audio.mjs` recorre las carátulas con el audio si
 
 ## Publicación
 
-GitHub Actions construye y publica `dist/` en GitHub Pages al actualizar `main`.
+Cloudflare Pages construye y publica `dist/` en [forcex.dev](https://forcex.dev/) al actualizar `main`. GitHub Pages mantiene una redirección desde la URL anterior (`forcexdev.github.io/my-portfolio/`) hacia `forcex.dev`.

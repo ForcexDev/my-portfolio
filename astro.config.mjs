@@ -6,8 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import { wgslVitePlugin } from "vgpu/client";
 
 export default defineConfig({
-  site: "https://forcexdev.github.io",
-  base: "/my-portfolio",
+  site: "https://forcex.dev",
   trailingSlash: "ignore",
   build: { format: "file" },
   integrations: [icon({ iconDir: "public/icons" }), mdx(), sitemap()],

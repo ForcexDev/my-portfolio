@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const url = process.env.PORTFOLIO_URL || "http://localhost:4321/my-portfolio/";
+const url = process.env.PORTFOLIO_URL || "http://localhost:4321/";
 const browser = await chromium.launch({ channel: process.env.CHANNEL });
 try {
   const page = await browser.newPage({ reducedMotion: "no-preference" });
