@@ -176,7 +176,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   const subject = sanitizeHeaderLine(String(body.subject ?? "")).slice(0, 160);
   const message = String(body.message ?? "").trim().slice(0, 4000);
 
-  if (!name || !EMAIL_RE.test(email) || !subject || message.length < 3) {
+  if (!name || !EMAIL_RE.test(email) || !subject || !message) {
     return json({ ok: false, error: "Invalid fields" }, 400);
   }
 
