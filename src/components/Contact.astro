@@ -6,7 +6,9 @@ interface Props {
   lang: Language;
 }
 const { lang } = Astro.props,
+  es = lang === "es",
   t = translate(lang);
+
 const profiles = [
   ["GitHub", "https://github.com/ForcexDev", "simple-icons:github"],
   ["LinkedIn", "https://www.linkedin.com/in/ezequielleandromorales/", "in"],
@@ -23,12 +25,20 @@ const profiles = [
     "hackerrank",
   ],
 ];
-const fields = [
-  ["from_name", "Name", "text"],
-  ["from_email", "Email", "email"],
-  ["subject", "Subject", "text"],
-  ["message", "Message", "textarea"],
-] as const;
+
+const quickTopics = es
+  ? [
+      "Oportunidad laboral",
+      "Proyecto",
+      "Ciberseguridad / Redes",
+      "Solo saludar",
+    ]
+  : [
+      "Job / Internship",
+      "Project",
+      "Security / Networks",
+      "Just saying hi",
+    ];
 ---
 
 <section id="contact" class="section contact">
@@ -37,10 +47,10 @@ const fields = [
     <p>{t("contactText")}</p>
     <div class="contact-columns">
       <div class="contact-channels">
-        <h3>{lang === "es" ? "Mis perfiles" : "My profiles"}</h3>
+        <h3>{es ? "Mis perfiles" : "My profiles"}</h3>
         <div class="profile-dock">
           {profiles.map(([name, href, icon]) => (
-            <a href={href} target="_blank" aria-label={name} title={name}>
+            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
               {icon.includes(":") ? (
                 <Icon name={icon} />
               ) : icon === "in" ? (
@@ -55,44 +65,76 @@ const fields = [
         <ContactGlobe />
       </div>
       <div class="form-shell">
-        <h3>{t("contactFormTitle")}</h3>
+        <div class="form-head">
+          <h3>{t("contactFormTitle")}</h3>
+          <button
+            type="button"
+            class="direct-email-btn"
+            data-copy-email="contacto@forcex.dev"
+            aria-label={es ? "Copiar correo contacto@forcex.dev" : "Copy email contacto@forcex.dev"}
+          >
+            <Icon name="lucide:mail" class="ico-mail" />
+            <Icon name="lucide:check" class="ico-copied" />
+            <span class="direct-email-label">contacto@forcex.dev</span>
+          </button>
+        </div>
+
         <form
           id="contact-form"
           data-success={t("formSuccess")}
           data-failure={
-            lang === "es"
-              ? "No se pudo enviar. Inténtalo de nuevo o contáctame por LinkedIn."
-              : "Could not send. Try again or reach me on LinkedIn."
+            es
+              ? "No se pudo enviar. Inténtalo de nuevo o escríbeme a contacto@forcex.dev."
+              : "Could not send. Try again or email contacto@forcex.dev."
           }
           data-sending={t("formSending")}
         >
-          {fields.map(([name, key, type]) => (
-            <label>
-              {t("form" + key)}
-              {type === "textarea" ? (
-                <textarea
-                  name={name}
-                  rows="4"
-                  placeholder={t("formPlaceholder" + key)}
-                  required
-                ></textarea>
-              ) : (
-                <input
-                  name={name}
-                  type={type}
-                  autocomplete={
-                    name === "from_name"
-                      ? "name"
-                      : name === "from_email"
-                        ? "email"
-                        : undefined
-                  }
-                  required
-                  placeholder={t("formPlaceholder" + key)}
-                />
-              )}
-            </label>
-          ))}
+          <div class="topic-row" role="group" aria-label={es ? "Motivos sugeridos" : "Suggested topics"}>
+            {quickTopics.map((topic) => (
+              <button type="button" class="topic-chip" data-topic={topic}>
+                {topic}
+              </button>
+            ))}
+          </div>
+
+          <label>
+            {t("formName")}
+            <input
+              name="from_name"
+              type="text"
+              autocomplete="name"
+              required
+              placeholder={t("formPlaceholderName")}
+            />
+          </label>
+          <label>
+            {t("formEmail")}
+            <input
+              name="from_email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder={t("formPlaceholderEmail")}
+            />
+          </label>
+          <label class="field-full">
+            {t("formSubject")}
+            <input
+              name="subject"
+              type="text"
+              required
+              placeholder={t("formPlaceholderSubject")}
+            />
+          </label>
+          <label class="field-full">
+            {t("formMessage")}
+            <textarea
+              name="message"
+              rows="4"
+              placeholder={t("formPlaceholderMessage")}
+              required
+            ></textarea>
+          </label>
           <input
             type="text"
             name="website"
@@ -102,7 +144,8 @@ const fields = [
             class="hp-field"
           />
           <button class="primary" type="submit">
-            {t("formSend")} <Icon name="lucide:send" />
+            <span>{t("formSend")}</span>
+            <Icon name="lucide:send" />
           </button>
           <output aria-live="polite"></output>
         </form>
@@ -112,12 +155,56 @@ const fields = [
 </section>
 <script>
   const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+  const subjectInput = form.querySelector<HTMLInputElement>('input[name="subject"]')!;
+  const topicChips = Array.from(form.querySelectorAll<HTMLButtonElement>("[data-topic]"));
+
+  function syncActiveChip() {
+    const val = subjectInput.value.trim().toLowerCase();
+    for (const chip of topicChips) {
+      chip.classList.toggle("active", chip.textContent?.trim().toLowerCase() === val);
+    }
+  }
+
+  for (const chip of topicChips) {
+    chip.addEventListener("click", () => {
+      const text = chip.textContent?.trim() || "";
+      subjectInput.value = text;
+      syncActiveChip();
+      form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')?.focus();
+    });
+  }
+  subjectInput.addEventListener("input", syncActiveChip);
+
+  const copyBtn = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+  if (copyBtn) {
+    const label = copyBtn.querySelector<HTMLElement>(".direct-email-label")!;
+    let timer = 0;
+    copyBtn.addEventListener("click", async () => {
+      const email = copyBtn.dataset.copyEmail || "contacto@forcex.dev";
+      const es = document.documentElement.lang === "es";
+      try {
+        await navigator.clipboard.writeText(email);
+        copyBtn.classList.add("copied");
+        label.textContent = es ? "Correo copiado" : "Email copied";
+      } catch {
+        location.href = "mailto:" + email;
+        return;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        copyBtn.classList.remove("copied");
+        label.textContent = email;
+      }, 2000);
+    });
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const btn = form.querySelector("button")!,
-      output = form.querySelector("output")!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!,
+      output = form.querySelector<HTMLOutputElement>("output")!;
     if (btn.disabled) return;
     btn.disabled = true;
+    output.dataset.state = "sending";
     output.textContent = form.dataset.sending!;
     try {
       const payload = Object.fromEntries(new FormData(form));
@@ -128,8 +215,11 @@ const fields = [
       });
       if (!res.ok) throw new Error();
       form.reset();
+      syncActiveChip();
+      output.dataset.state = "ok";
       output.textContent = form.dataset.success!;
     } catch {
+      output.dataset.state = "err";
       output.textContent = form.dataset.failure!;
     } finally {
       btn.disabled = false;

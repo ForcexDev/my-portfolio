@@ -185,11 +185,18 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   }
 
   const fromEmail = env.CONTACT_FROM || "contacto@forcex.dev";
+  const sentAt = new Intl.DateTimeFormat("es-CL", {
+    timeZone: "America/Santiago",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date());
+  const initial = (name.trim().charAt(0) || "?").toUpperCase();
+  const replyMailto = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
+
   const textBody = [
-    `Nuevo mensaje desde forcex.dev`,
+    `Nuevo mensaje desde forcex.dev (${sentAt} CL)`,
     ``,
-    `Nombre: ${name}`,
-    `Correo: ${email}`,
+    `De: ${name} <${email}>`,
     `Asunto: ${subject}`,
     ``,
     `Mensaje:`,
@@ -198,14 +205,84 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
 
   const htmlBody = `<!doctype html>
 <html lang="es">
-  <body style="margin:0;padding:24px;background:#071122;color:#eaf4ff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-    <div style="max-width:600px;margin:0 auto;background:#0d1a2e;border:1px solid #233c5d;border-radius:12px;padding:24px;">
-      <p style="margin:0 0 12px;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#94cdff;">forcex.dev · Nuevo contacto</p>
-      <h2 style="margin:0 0 16px;font-size:20px;color:#ffffff;">${escapeHtml(subject)}</h2>
-      <p style="margin:0 0 6px;font-size:14px;color:#cfe2f7;"><strong>De:</strong> ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p>
-      <hr style="border:0;border-top:1px solid #233c5d;margin:16px 0;" />
-      <p style="margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;color:#eaf4ff;">${escapeHtml(message)}</p>
-    </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+  </head>
+  <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f1f5f9;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background-color:#ffffff;border:1px solid #dbe4f0;border-radius:14px;overflow:hidden;">
+            <tr>
+              <td style="background-color:#071122;padding:20px 28px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="font-size:19px;font-weight:700;letter-spacing:-0.03em;color:#f4f9ff;">
+                      Forcex<span style="color:#94cdff;">Dev</span>
+                    </td>
+                    <td align="right">
+                      <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#132542;border:1px solid #26436d;color:#bfe3ff;font-size:11px;font-family:ui-monospace,Consolas,monospace;letter-spacing:0.04em;">
+                        contacto@forcex.dev
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 28px 24px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:14px;">
+                  <tr>
+                    <td style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#2c5fbf;">
+                      Nuevo mensaje
+                    </td>
+                    <td align="right" style="font-size:12px;color:#64748b;">
+                      ${escapeHtml(sentAt)} (CL)
+                    </td>
+                  </tr>
+                </table>
+                <h1 style="margin:0 0 20px;font-size:21px;line-height:1.3;font-weight:700;color:#0f172a;letter-spacing:-0.02em;">
+                  ${escapeHtml(subject)}
+                </h1>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:22px;">
+                  <tr>
+                    <td width="44" valign="middle" style="padding:14px 0 14px 14px;">
+                      <div style="width:36px;height:36px;border-radius:50%;background-color:#1e3a5f;color:#ffffff;font-size:15px;font-weight:700;line-height:36px;text-align:center;">
+                        ${escapeHtml(initial)}
+                      </div>
+                    </td>
+                    <td valign="middle" style="padding:14px 16px 14px 10px;">
+                      <div style="font-size:14.5px;font-weight:600;color:#0f172a;line-height:1.3;">
+                        ${escapeHtml(name)}
+                      </div>
+                      <div style="font-size:13px;line-height:1.4;margin-top:2px;">
+                        <a href="mailto:${escapeHtml(email)}" style="color:#1a57c7;text-decoration:none;">${escapeHtml(email)}</a>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+                <div style="font-size:15px;line-height:1.68;color:#1e293b;white-space:pre-wrap;padding:0 2px 24px;">${escapeHtml(message)}</div>
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="border-radius:8px;background-color:#1e3a5f;">
+                      <a href="${escapeHtml(replyMailto)}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">
+                        Responder a ${escapeHtml(name)} &rarr;
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.5;color:#64748b;">
+                Enviado desde el formulario de <a href="https://forcex.dev/" style="color:#1e3a5f;text-decoration:none;font-weight:600;">forcex.dev</a> &middot; Reply-To configurado para responder directo.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`;
 
